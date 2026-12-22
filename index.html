@@ -1,245 +1,148 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Линия фронта 0.5 — Планетарные сражения</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Линия фронта 0.6</title>
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #080e19;
-  --panel: #111d2d;
-  --line: #344d67;
-  --text: #e9f3ff;
-  --muted: #aabdd0;
-  --blue: #58c9ff;
-  --red: #ff7777;
-  --gold: #ffdb6b;
-  --green: #8ee6ad;
+:root{
+  color-scheme:dark;
+  --bg:#09111e;
+  --panel:#142236;
+  --border:#405b75;
+  --gold:#ffe075;
+  --blue:#71d5ff;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-body {
-  font: 14px system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#edf6ff;font:14px system-ui,sans-serif}
+button,select{
+  font:inherit;color:#eff8ff;background:#20364d;border:1px solid #58758f;
+  border-radius:7px;padding:8px;touch-action:manipulation
 }
-button, select {
-  font: inherit;
-  color: var(--text);
-  background: #1a2a3d;
-  border: 1px solid #49647e;
-  border-radius: 8px;
-  padding: 8px 10px;
+button{cursor:pointer}
+button:hover{background:#31516d}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:#116787;border-color:#8de4ff}
+button.selected{outline:2px solid var(--gold)}
+#app{height:100dvh;display:flex;flex-direction:column}
+#bar{
+  display:flex;align-items:center;gap:6px;padding:6px;
+  overflow-x:auto;white-space:nowrap;background:#101e30;border-bottom:1px solid var(--border)
 }
-button { cursor: pointer; touch-action: manipulation; }
-button:hover { background: #29435d; }
-button:disabled { opacity: .45; cursor: not-allowed; }
-button.primary { background: #145b80; border-color: #61ccff; }
-button.danger { background: #733039; border-color: #d46c76; }
-button.active { outline: 2px solid var(--gold); }
-select { max-width: 100%; }
-#app { display: flex; flex-direction: column; height: 100dvh; }
-#top {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px;
-  background: #101b2a;
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  white-space: nowrap;
+#bar strong{color:var(--gold)}
+#status{color:#b8cfe2}
+#main{display:flex;flex:1;min-height:0}
+#view{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hint{
+  position:absolute;left:7px;bottom:7px;pointer-events:none;
+  background:#08111ddd;padding:5px 8px;border-radius:6px;
+  color:#d1e1ed;font-size:12px;max-width:calc(100% - 14px)
 }
-#top strong { color: var(--gold); }
-#status { color: var(--muted); min-width: max-content; }
-#main { display: flex; flex: 1; min-height: 0; }
-#viewport {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  background: #070d18;
-  touch-action: none;
+#panel{
+  width:330px;max-width:43%;overflow:auto;padding:10px;
+  background:var(--panel);border-left:1px solid var(--border)
 }
-canvas { display: block; width: 100%; height: 100%; }
-#hint {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
-  padding: 6px 9px;
-  border-radius: 7px;
-  background: #07101dd9;
-  color: #c6d6e5;
-  pointer-events: none;
-  font-size: 12px;
+h2,h3{margin:8px 0}
+h2{color:var(--gold);font-size:18px}
+h3{color:#a9ddff;font-size:15px}
+p{margin:6px 0;line-height:1.4}
+.small{color:#b2c8d9;font-size:12px}
+.card{padding:8px;margin:7px 0;background:#1a3047;border:1px solid #3c5a76;border-radius:8px}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.row button{flex:1 1 auto}
+.unit{width:100%;display:block;text-align:left;margin:4px 0}
+#log{max-height:150px;overflow:auto;font-size:12px;color:#c5d5e4}
+#log div{padding:3px;border-bottom:1px solid #33485a}
+.overlay{
+  position:fixed;inset:0;z-index:10;display:none;align-items:center;
+  justify-content:center;padding:14px;background:#02050cf2
 }
-#sidebar {
-  width: 320px;
-  max-width: 42%;
-  overflow-y: auto;
-  padding: 10px;
-  background: var(--panel);
-  border-left: 1px solid var(--line);
+.overlay.show{display:flex}
+.dialog{
+  width:min(620px,100%);max-height:92dvh;overflow:auto;
+  padding:18px;background:#14263c;border:1px solid #5a7b98;border-radius:12px
 }
-h2, h3 { margin: 8px 0; }
-h2 { font-size: 18px; color: var(--gold); }
-h3 { font-size: 15px; color: #b4e1ff; }
-p { margin: 6px 0; line-height: 1.4; }
-.small { color: var(--muted); font-size: 12px; }
-.row { display: flex; gap: 6px; flex-wrap: wrap; margin: 7px 0; }
-.row button { flex: 1 1 auto; }
-.card {
-  background: #17273a;
-  border: 1px solid #34506b;
-  border-radius: 8px;
-  padding: 8px;
-  margin: 7px 0;
-}
-.unit {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin: 4px 0;
-}
-.unit.selected { border-color: var(--gold); background: #34402f; }
-.good { color: var(--green); }
-.bad { color: #ffaaaa; }
-.gold { color: var(--gold); }
-#log {
-  max-height: 180px;
-  overflow-y: auto;
-  color: #bed0e0;
-  font-size: 12px;
-}
-#log div { padding: 3px 0; border-bottom: 1px solid #263b50; }
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: #02050beF;
-  padding: 16px;
-}
-.overlay.show { display: flex; }
-.dialog {
-  width: min(610px, 100%);
-  max-height: 90dvh;
-  overflow: auto;
-  padding: 18px;
-  background: #122035;
-  border: 1px solid #4b7092;
-  border-radius: 12px;
-}
-.dialog h1 { color: var(--gold); margin-top: 0; }
-#crawlOverlay {
-  overflow: hidden;
-  background: #000;
-  perspective: 320px;
-}
-#crawlStars {
-  position: absolute;
-  inset: 0;
+.dialog h1{color:var(--gold);margin-top:0}
+#intro{overflow:hidden;background:#000;perspective:340px}
+#stars{
+  position:absolute;inset:0;
   background-image:
-    radial-gradient(1px 1px at 10% 20%, white 90%, transparent),
-    radial-gradient(1px 1px at 30% 70%, #ccdfff 90%, transparent),
-    radial-gradient(1px 1px at 75% 35%, white 90%, transparent),
-    radial-gradient(1px 1px at 88% 80%, #d8e8ff 90%, transparent);
-  background-size: 170px 140px, 220px 190px, 260px 170px, 200px 230px;
+    radial-gradient(1px 1px at 20% 30%,#fff 90%,transparent),
+    radial-gradient(1px 1px at 70% 75%,#cce5ff 90%,transparent),
+    radial-gradient(1px 1px at 85% 20%,#fff 90%,transparent);
+  background-size:173px 137px,251px 189px,313px 227px
 }
-#crawlTitle {
-  position: absolute;
-  top: 18%;
-  left: 5%;
-  right: 5%;
-  text-align: center;
-  font-weight: 1000;
-  font-size: clamp(38px, 9vw, 92px);
-  line-height: .9;
-  color: #ffe25a;
-  text-shadow: 0 0 20px #d4a90077;
-  animation: titleFade 4s forwards;
+#introLogo{
+  position:absolute;top:24%;width:100%;text-align:center;
+  color:#ffe455;font-size:clamp(38px,9vw,90px);font-weight:1000;
+  line-height:.9;letter-spacing:.03em;
+  text-shadow:0 0 18px #d4aa3377;animation:logo 5s ease-out forwards
 }
-#crawlText {
-  position: absolute;
-  width: min(680px, 86vw);
-  left: 50%;
-  top: 100%;
-  color: #ffe25a;
-  font-weight: 750;
-  text-align: justify;
-  font-size: clamp(18px, 3vw, 28px);
-  line-height: 1.5;
-  transform-origin: 50% 100%;
-  animation: crawl 25s linear forwards;
+#crawlWindow{position:absolute;inset:0;overflow:hidden;perspective:340px}
+#crawl{
+  position:absolute;top:100%;left:50%;width:min(680px,84vw);
+  transform-origin:50% 100%;color:#ffe455;
+  font-size:clamp(19px,3vw,30px);font-weight:750;
+  line-height:1.5;text-align:justify;animation:crawl 30s linear forwards
 }
-#crawlText h2, #crawlText h3 {
-  text-align: center;
-  color: #ffe25a;
+#crawl h2,#crawl h3{text-align:center;color:#ffe455}
+#skip{position:absolute;right:12px;bottom:12px;z-index:3}
+@keyframes logo{
+  0%,35%{opacity:1;transform:scale(1.15)}
+  100%{opacity:0;transform:scale(.4)}
 }
-#skipCrawl { position: absolute; right: 12px; bottom: 12px; z-index: 2; }
-@keyframes titleFade {
-  0%, 55% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(.55); }
+@keyframes crawl{
+  from{transform:translate(-50%,0) rotateX(24deg)}
+  to{transform:translate(-50%,-165vh) rotateX(24deg)}
 }
-@keyframes crawl {
-  from { transform: translate(-50%, 0) rotateX(24deg); }
-  to { transform: translate(-50%, -150vh) rotateX(24deg); }
+@media(max-width:720px){
+  #main{flex-direction:column}
+  #panel{width:100%;max-width:none;height:38%;min-height:165px;border-left:0;border-top:1px solid var(--border)}
+  #bar button{padding:7px}
 }
-@media (max-width: 720px) {
-  #main { flex-direction: column; }
-  #sidebar {
-    width: 100%;
-    max-width: none;
-    height: 39%;
-    min-height: 170px;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  #viewport { min-height: 0; }
-  #top button { padding: 7px; }
-  #hint { font-size: 11px; }
+@media(prefers-reduced-motion:reduce){
+  #introLogo{animation-duration:.1s}
+  #crawl{animation-duration:1s}
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top">
-    <strong>ЛИНИЯ ФРОНТА 0.5</strong>
+  <div id="bar">
+    <strong>ЛИНИЯ ФРОНТА 0.6</strong>
     <span id="status"></span>
-    <button id="spaceBtn">Космос</button>
-    <button id="endBtn" class="primary">Завершить ход</button>
-    <button id="saveBtn">Сохранить</button>
-    <button id="menuBtn">Меню</button>
+    <button id="space">Космос</button>
+    <button id="end" class="primary">Исполнить приказы</button>
+    <button id="speed">Скорость ×1</button>
+    <button id="save">Сохранить</button>
+    <button id="menuButton">Меню</button>
   </div>
   <div id="main">
-    <div id="viewport">
-      <canvas id="game"></canvas>
+    <div id="view">
+      <canvas id="canvas"></canvas>
       <div id="hint"></div>
     </div>
-    <aside id="sidebar"></aside>
+    <aside id="panel"></aside>
   </div>
 </div>
 
-<div id="menu" class="overlay show">
+<div class="overlay show" id="menu">
   <div class="dialog">
     <h1>Линия фронта</h1>
-    <p>Планетарная война · версия 0.5</p>
-    <p>Управляйте дивизиями на небольшом участке фронта. Приказы обеих сторон исполняются одновременно; противник фиксирует свой план до вашего.</p>
+    <p>Версия 0.6 · небольшая планетарная кампания</p>
     <div class="row">
-      <label>Эпизод:
-        <select id="episodeSelect"></select>
+      <label>Эпизод
+        <select id="episode"></select>
       </label>
-      <label>Сложность:
+      <label>Сложность
         <select id="difficulty">
           <option value="easy">Курсант</option>
           <option value="normal" selected>Командир</option>
           <option value="hard">Генерал</option>
         </select>
       </label>
-      <label>Графика:
+      <label>Графика
         <select id="quality">
           <option value="auto">Авто</option>
           <option value="low">Низкая</option>
@@ -248,28 +151,39 @@ p { margin: 6px 0; line-height: 1.4; }
       </label>
     </div>
     <div class="row">
-      <button id="newBtn" class="primary">Начать эпизод</button>
-      <button id="loadBtn">Загрузить сохранение</button>
+      <button id="newGame" class="primary">Начать эпизод</button>
+      <button id="load">Загрузить</button>
     </div>
-    <p class="small">На поверхности выберите свою дивизию, затем соседнюю территорию. В космосе выберите дивизию и нажмите на соседнюю планету. Дважды нажмите на планету, чтобы открыть её поверхность.</p>
-    <p class="small">Бойцы показаны как визуализация дивизий: отдельные фигурки не управляются самостоятельно. Сохранение находится в браузере этого устройства.</p>
+    <p class="small">
+      Противник заранее фиксирует приказы дивизиям. Во время их исполнения
+      солдаты самостоятельно ищут позиции и стреляют.
+    </p>
+    <p class="small">
+      Откройте планету двойным нажатием или кнопкой в боковой панели.
+      Выберите дивизию, затем соседнюю территорию. В космосе так же
+      назначается перелёт на соседнюю планету.
+    </p>
+    <p class="small">
+      Командир каждой дивизии отмечен золотой полосой на шлеме
+      и золотым знаком над фигурой. Уникальных персонажей нанимать нельзя.
+    </p>
   </div>
 </div>
 
-<div id="crawlOverlay" class="overlay">
-  <div id="crawlStars"></div>
-  <div id="crawlTitle">ЗВЁЗДНЫЕ<br>ВОЙНЫ</div>
-  <div id="crawlText"></div>
-  <button id="skipCrawl">Пропустить заставку</button>
+<div class="overlay" id="intro">
+  <div id="stars"></div>
+  <div id="introLogo">ЗВЁЗДНЫЕ<br>ВОЙНЫ</div>
+  <div id="crawlWindow"><div id="crawl"></div></div>
+  <button id="skip">Пропустить заставку</button>
 </div>
 
-<div id="result" class="overlay">
+<div class="overlay" id="result">
   <div class="dialog">
     <h1 id="resultTitle"></h1>
     <p id="resultText"></p>
     <div class="row">
-      <button id="nextBtn" class="primary">Следующий эпизод</button>
-      <button id="resultMenuBtn">В меню</button>
+      <button id="next" class="primary">Следующий эпизод</button>
+      <button id="resultMenu">В меню</button>
     </div>
   </div>
 </div>
@@ -279,743 +193,1057 @@ p { margin: 6px 0; line-height: 1.4; }
 "use strict";
 
 const $ = id => document.getElementById(id);
-const canvas = $("game");
+const canvas = $("canvas");
 const ctx = canvas.getContext("2d");
-const SAVE = "frontline05_save";
-const WINS = "frontline05_wins";
 
+const SAVE_KEY = "frontline06_save";
 const EPISODES = [
   {
     name:"Первый рубеж",
-    text:"На окраине Республики разгорается война. Небольшой гарнизон должен удержать штаб и отбить ближайший промышленный мир, пока армии автоматонов не закрепились на линии фронта.",
-    turns:12, credits:450, player:6, enemy:5, objective:"К концу хода 12 удержать штаб и контролировать не меньше трёх планет."
+    turns:12, player:5, enemy:4, goal:3,
+    text:"На далёкой окраине Республики вспыхивает война. Небольшой гарнизон защищает штаб, пока армии автоматонов захватывают соседние миры. Джедаю Лире Венн предстоит собрать разрозненные дивизии и удержать линию фронта."
   },
   {
-    name:"Раскол",
-    text:"Сепаратистские силы прорываются через пограничные системы. Сенаторы пытаются сохранить союз миров, а джедаи собирают разрозненные дивизии для контрнаступления.",
-    turns:14, credits:500, player:7, enemy:6, objective:"К концу хода 14 удержать штаб и контролировать не меньше трёх планет."
+    name:"Раскол сектора",
+    turns:14, player:6, enemy:5, goal:3,
+    text:"Мирные переговоры сорваны. Сенатор Таро Рин помогает защитникам, а инженерные части спешно укрепляют базы. Тем временем правитель автоматонов готовит удар по стратегическому коридору."
   },
   {
-    name:"Тени над сектором",
-    text:"Из глубин сектора появляется ситх. Автоматоны получили нового правителя, а разведчики сообщают о готовящемся ударе по республиканскому штабу.",
-    turns:16, credits:550, player:8, enemy:7, objective:"К концу хода 16 удержать штаб и контролировать не меньше четырёх планет."
+    name:"Тени над планетами",
+    turns:16, player:7, enemy:6, goal:4,
+    text:"В сектор прибывает ситх Дарт Варекс. Его появление вдохновляет армии автоматонов, но Республика ещё способна переломить ход войны. Судьба нескольких планет решится на их поверхности."
   },
   {
     name:"Стальное кольцо",
-    text:"Война подошла к стратегическим верфям. Обе стороны перебрасывают подкрепления, и исход кампании решится в боях за поверхность планет.",
-    turns:18, credits:600, player:9, enemy:8, objective:"К концу хода 18 удержать штаб и контролировать не меньше четырёх планет."
+    turns:18, player:8, enemy:7, goal:4,
+    text:"Сражения охватили промышленные миры. Обе стороны перебрасывают подкрепления и строят укрытия. Линия фронта сжимается вокруг последнего безопасного пути к штабу."
   },
   {
     name:"Последний бастион",
-    text:"Весь сектор охвачен сражениями. Республике предстоит удержать столицу и сломить наступление автоматонов в последней кампании.",
-    turns:20, credits:650, player:10, enemy:9, objective:"К концу хода 20 удержать штаб и контролировать не меньше четырёх планет."
+    turns:20, player:9, enemy:8, goal:4,
+    text:"Последняя кампания начинается. Республика должна удержать столицу, не потеряв надежду на победу. На небольшом участке огромной войны каждый приказ может изменить судьбу сектора."
   }
 ];
 
-const TYPES = {
-  infantry:{name:"Пехота", short:"ПЕХ", power:1, defense:1, color:"#e8edf2"},
-  heavy:{name:"Тяжёлая пехота", short:"ТЯЖ", power:1.25, defense:1.15, color:"#b8c6d2"},
-  scout:{name:"Разведчики", short:"РАЗ", power:.85, defense:.9, color:"#a5c9a4"},
-  jedi:{name:"Джедай", short:"ДЖ", power:1.35, defense:1.15, color:"#e5d2ad"},
-  sith:{name:"Ситх", short:"СИТ", power:1.35, defense:1.1, color:"#493f49"},
-  ruler:{name:"Правитель автоматонов", short:"ПРАВ", power:1.05, defense:1.1, color:"#bd9d69"},
-  senator:{name:"Сенатор", short:"СЕН", power:.6, defense:.8, color:"#c8a9d4"}
-};
-
 const PLANETS = [
-  {name:"Корус", x:.13, y:.52, biome:"city"},
-  {name:"Рилот", x:.31, y:.25, biome:"desert"},
-  {name:"Кристал", x:.31, y:.76, biome:"ice"},
-  {name:"Фелу", x:.53, y:.50, biome:"forest"},
-  {name:"Геон", x:.73, y:.25, biome:"desert"},
-  {name:"Мустар", x:.73, y:.76, biome:"lava"},
-  {name:"Механа", x:.90, y:.50, biome:"factory"}
+  {name:"Корус",  x:.13,y:.50, biome:"city"},
+  {name:"Рилот",  x:.31,y:.23, biome:"desert"},
+  {name:"Кристал",x:.31,y:.77, biome:"ice"},
+  {name:"Фелу",   x:.52,y:.50, biome:"forest"},
+  {name:"Геон",   x:.72,y:.23, biome:"desert"},
+  {name:"Мустар", x:.72,y:.77, biome:"lava"},
+  {name:"Механа", x:.89,y:.50, biome:"factory"}
 ];
-const LINKS = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[3,5],[4,5],[4,6],[5,6]];
+const SPACE_LINKS = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[3,5],[4,5],[4,6],[5,6]];
 const SECTORS = [
-  {name:"Западная база", x:.16, y:.5},
-  {name:"Северный рубеж", x:.37, y:.23},
-  {name:"Южный рубеж", x:.37, y:.77},
-  {name:"Центр", x:.55, y:.5},
-  {name:"Восточная база", x:.84, y:.5}
+  {name:"Западная база",x:.15,y:.50},
+  {name:"Северный рубеж",x:.36,y:.22},
+  {name:"Южный рубеж",x:.36,y:.78},
+  {name:"Центр",x:.57,y:.50},
+  {name:"Восточная база",x:.85,y:.50}
 ];
-const SLINKS = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4]];
-const BIOME = {
-  city:["#34424c","#697985"],
-  desert:["#70513b","#b58a60"],
-  ice:["#526e80","#a9cbd4"],
-  forest:["#304b3d","#719065"],
-  lava:["#3b3033","#9c4c36"],
-  factory:["#353c47","#79828d"]
+const GROUND_LINKS = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4]];
+const BIOMES = {
+  city:["#344650","#71838b"],
+  desert:["#70513a","#c39b69"],
+  ice:["#536f82","#badbe3"],
+  forest:["#304d3e","#7ba077"],
+  lava:["#403439","#a74e37"],
+  factory:["#383f49","#8e999e"]
 };
+const TYPES = {
+  infantry:{name:"Пехота", short:"ПЕХ", color:"#e5edf1", size:8},
+  heavy:{name:"Тяжёлая пехота",short:"ТЯЖ",color:"#b9c9d2",size:7},
+  scout:{name:"Разведчики",short:"РАЗ",color:"#a7caa6",size:7},
+  engineer:{name:"Инженеры",short:"ИНЖ",color:"#e2c07e",size:7},
+  jedi:{name:"Джедай",short:"ДЖ",color:"#c8ae8a",size:1},
+  sith:{name:"Ситх",short:"СИТ",color:"#544650",size:1},
+  senator:{name:"Сенатор",short:"СЕН",color:"#ba91c5",size:1},
+  ruler:{name:"Правитель автоматонов",short:"ПРАВ",color:"#c5a269",size:1}
+};
+const UNIQUE = {
+  jedi:"Лира Венн",
+  senator:"Таро Рин",
+  sith:"Дарт Варекс",
+  ruler:"Архон-7"
+};
+const COST = {infantry:150,heavy:190,scout:170,engineer:180};
 
-let S = null;
+let game = null;
 let selected = null;
 let inspected = null;
-let quality = "auto";
-let crawlTimer = null;
-let lastFrame = performance.now();
-let frameAvg = 16;
-let anim = 0;
-let hitRegions = [];
-let pointers = new Map();
-let drag = null;
 let camera = {x:0,y:0,zoom:1};
-let effects = [];
-let bodies = [];
-let lastTap = {id:null,time:0};
+let quality = "auto";
+let hits = [];
+let pointers = new Map();
+let gesture = null;
+let lastTap = {id:-1,time:0};
+let introTimer = null;
+let sim = null;
+let playbackSpeed = 1;
+let lastTime = performance.now();
+let fpsAverage = 16;
+let accumulator = 0;
 
-function rand(n) { return Math.floor(Math.random()*n); }
-function clamp(v,a,b) { return Math.max(a,Math.min(b,v)); }
-function connected(a,b,links) {
-  return links.some(([x,y]) => (x===a && y===b)||(x===b && y===a));
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const random = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+
+function neighbors(id,links){
+  const out=[];
+  for(const [a,b] of links){
+    if(a===id) out.push(b);
+    if(b===id) out.push(a);
+  }
+  return out;
 }
-function neighbors(a,links) {
-  return links.flatMap(([x,y]) => x===a?[y]:y===a?[x]:[]);
+function linked(a,b,links){
+  return links.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
 }
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
+function log(text){
+  game.log.unshift(text);
+  game.log=game.log.slice(0,40);
 }
-function log(t) {
-  if (!S) return;
-  S.log.unshift(t);
-  S.log = S.log.slice(0,35);
+function aliveSoldiers(d){
+  return d.soldiers.filter(s=>s.alive);
 }
-function unitsAt(p,s,side) {
-  return S.units.filter(u => u.hp>0 && u.planet===p && u.sector===s && (!side || u.side===side));
+function divisionName(d){
+  return UNIQUE[d.type] || `${TYPES[d.type].name} №${d.id}`;
 }
-function playerVision(p,s) {
-  if (unitsAt(p,s,"player").length) return true;
-  if (neighbors(s,SLINKS).some(n=>unitsAt(p,n,"player").some(u=>u.type==="scout"))) return true;
-  return S.scans.some(v=>v.planet===p && v.until>=S.turn);
+function at(p,s,side){
+  return game.divisions.filter(d=>
+    d.planet===p && d.sector===s &&
+    (!side || d.side===side) && aliveSoldiers(d).length>0
+  );
 }
-function planetVisible(p) {
-  return S.units.some(u=>u.side==="player" && u.hp>0 && u.planet===p) ||
-    S.scans.some(v=>v.planet===p && v.until>=S.turn);
-}
-function planetOwner(p) {
-  const sectors=S.planets[p].sectors;
-  const a=sectors.filter(x=>x.owner==="player").length;
-  const b=sectors.filter(x=>x.owner==="enemy").length;
+function ownerOfPlanet(p){
+  let a=0,b=0;
+  for(const sec of game.planets[p].sectors){
+    if(sec.owner==="player") a++;
+    if(sec.owner==="enemy") b++;
+  }
   return a>b?"player":b>a?"enemy":"neutral";
 }
-function factionName(side) { return side==="player"?"Республика":"Автоматоны"; }
-function unitName(u) { return TYPES[u.type].name + " #" + u.id; }
-
-function createUnit(side,type,planet,sector) {
-  return {id:S.nextId++,side,type,planet,sector,hp:100};
+function visibleToPlayer(p,s){
+  if(at(p,s,"player").length) return true;
+  if(neighbors(s,GROUND_LINKS).some(n=>at(p,n,"player").some(d=>d.type==="scout"))) return true;
+  return game.scans.some(x=>x.planet===p && x.until>=game.turn);
 }
-function initialize(ep,difficulty) {
-  const extraP=difficulty==="easy"?2:0;
-  const extraE=difficulty==="hard"?2:0;
-  S={
-    version:5, episode:ep, difficulty, turn:1,
-    credits:EPISODES[ep].credits+(difficulty==="easy"?200:0),
-    scansLeft:difficulty==="easy"?4:2,
-    nextId:1, view:"space", planet:0,
+function visibleToEnemy(p,s){
+  if(at(p,s,"enemy").length) return true;
+  return neighbors(s,GROUND_LINKS).some(n=>at(p,n,"enemy").some(d=>d.type==="scout"));
+}
+function remember(){
+  for(const d of game.divisions){
+    if(d.side==="enemy" && visibleToPlayer(d.planet,d.sector)){
+      game.memory[d.id]={
+        planet:d.planet,sector:d.sector,type:d.type,turn:game.turn,
+        count:aliveSoldiers(d).length
+      };
+    }
+    if(d.side==="player" && visibleToEnemy(d.planet,d.sector)){
+      game.enemyMemory[d.id]={
+        planet:d.planet,sector:d.sector,type:d.type,turn:game.turn
+      };
+    }
+  }
+}
+function newDivision(side,type,planet,sector){
+  const id=game.nextDivision++;
+  const count=TYPES[type].size;
+  const soldiers=[];
+  for(let i=0;i<count;i++){
+    soldiers.push({
+      id:game.nextSoldier++,
+      alive:true,
+      commander:i===0
+    });
+  }
+  return {id,side,type,planet,sector,soldiers};
+}
+function addDivision(side,type,p,s){
+  const d=newDivision(side,type,p,s);
+  game.divisions.push(d);
+  return d;
+}
+function startGame(ep,difficulty){
+  game={
+    version:6,episode:ep,difficulty,turn:1,
+    credits:difficulty==="easy"?650:450,
+    scans:difficulty==="easy"?4:2,
+    view:"space",planet:0,
+    nextDivision:1,nextSoldier:1,
+    orders:{},enemyOrders:{},memory:{},enemyMemory:{},
+    scansActive:[],log:[],finished:false,
     planets:PLANETS.map((p,i)=>({
       sectors:SECTORS.map((s,j)=>({
         owner:i<=1?"player":i>=5?"enemy":
-          i===2?(j<2?"player":"neutral"):
-          i===4?(j>2?"enemy":"neutral"):"neutral",
-        fort:0
+          i===2?(j<=1?"player":"neutral"):
+          i===4?(j>=3?"enemy":"neutral"):"neutral",
+        cover:0
       }))
     })),
-    units:[], orders:{}, enemyOrders:{},
-    memory:{}, enemyMemory:{}, scans:[], log:[],
-    finished:false
+    divisions:[]
   };
-  const ptypes=["infantry","heavy","scout","jedi","senator","infantry","heavy","scout","infantry","jedi","heavy","infantry"];
-  const etypes=["infantry","heavy","scout","sith","ruler","infantry","heavy","scout","infantry","sith","heavy"];
-  for(let i=0;i<EPISODES[ep].player+extraP;i++){
-    const p=i<3?0:i%2?1:2;
-    S.units.push(createUnit("player",ptypes[i%ptypes.length],p,i%3));
+
+  // Обе стороны начинают с сопоставимыми силами.
+  const ptypes=["infantry","heavy","scout","engineer","infantry","heavy","engineer","scout","infantry","heavy","infantry"];
+  const etypes=["infantry","heavy","scout","engineer","infantry","heavy","engineer","scout","infantry","heavy"];
+  let pn=EPISODES[ep].player+(difficulty==="easy"?1:0);
+  let en=EPISODES[ep].enemy+(difficulty==="hard"?1:0);
+
+  for(let i=0;i<pn;i++){
+    const p=i<2?0:(i%2?1:2);
+    addDivision("player",ptypes[i%ptypes.length],p,i%3);
   }
-  for(let i=0;i<EPISODES[ep].enemy+extraE;i++){
-    const p=i<3?6:i%2?5:4;
-    S.units.push(createUnit("enemy",etypes[i%etypes.length],p,4-i%3));
+  for(let i=0;i<en;i++){
+    const p=i<2?6:(i%2?5:4);
+    addDivision("enemy",etypes[i%etypes.length],p,4-i%3);
   }
-  selected=null; inspected=null; camera={x:0,y:0,zoom:1}; effects=[]; bodies=[];
-  updateMemories();
+
+  // Это отдельные персонажи, а не нанимаемые классы.
+  addDivision("player","jedi",0,0);
+  addDivision("player","senator",1,0);
+  addDivision("enemy","sith",6,4);
+  addDivision("enemy","ruler",5,4);
+
+  selected=null;
+  inspected=null;
+  camera={x:0,y:0,zoom:1};
+  sim=null;
+  remember();
   planEnemy();
-  log("Ход 1. План противника уже зафиксирован.");
+  log("Ход 1: приказы противника уже зафиксированы.");
   renderUI();
 }
-function updateMemories() {
-  for(const u of S.units) {
-    if(u.hp<=0) continue;
-    if(u.side==="enemy" && playerVision(u.planet,u.sector))
-      S.memory[u.id]={planet:u.planet,sector:u.sector,type:u.type,turn:S.turn,hp:u.hp};
-    if(u.side==="player" && enemyVision(u.planet,u.sector))
-      S.enemyMemory[u.id]={planet:u.planet,sector:u.sector,type:u.type,turn:S.turn,hp:u.hp};
-  }
-}
-function enemyVision(p,s) {
-  if(unitsAt(p,s,"enemy").length) return true;
-  return neighbors(s,SLINKS).some(n=>unitsAt(p,n,"enemy").some(u=>u.type==="scout"));
-}
-function planEnemy() {
+function planEnemy(){
   const orders={};
-  for(const u of S.units.filter(x=>x.side==="enemy" && x.hp>0)) {
-    const seen=Object.values(S.enemyMemory).filter(m=>m.planet===u.planet);
-    let target=null, best=-Infinity;
-    for(const n of neighbors(u.sector,SLINKS)) {
-      const sec=S.planets[u.planet].sectors[n];
-      let score=(sec.owner==="player"?5:sec.owner==="neutral"?3:0)+Math.random()*2;
-      if(seen.some(m=>m.sector===n)) score+=3;
-      if(n===0) score+=1;
-      if(score>best){best=score;target=n;}
+  const enemies=game.divisions.filter(d=>d.side==="enemy");
+  for(const d of enemies){
+    const local=game.planets[d.planet].sectors;
+    const known=Object.values(game.enemyMemory).filter(x=>x.planet===d.planet);
+    const next=neighbors(d.sector,GROUND_LINKS);
+    let best=null,score=-Infinity;
+    for(const s of next){
+      let value=Math.random()*1.5;
+      if(local[s].owner==="player") value+=4;
+      else if(local[s].owner==="neutral") value+=2.5;
+      if(known.some(m=>m.sector===s)) value+=2;
+      if(s===0) value+=.5;
+      if(value>score){score=value;best=s;}
     }
-    const local=S.planets[u.planet].sectors;
-    const allEnemy=local.every(x=>x.owner==="enemy");
-    const routes=neighbors(u.planet,LINKS);
-    const toward=routes.filter(p=>p<u.planet);
-    if((allEnemy || (u.sector===0 && Math.random()<.5)) && toward.length) {
-      orders[u.id]={kind:"travel",planet:toward[rand(toward.length)]};
-    } else if(target!==null && Math.random()<.82) {
-      orders[u.id]={kind:"move",sector:target};
-    } else {
-      orders[u.id]={kind:"hold"};
+    const toward=neighbors(d.planet,SPACE_LINKS).filter(p=>p<d.planet);
+    const secure=local.every(x=>x.owner==="enemy");
+    if(toward.length && (secure || (d.sector===0 && Math.random()<.55))){
+      orders[d.id]={kind:"travel",planet:pick(toward)};
+    }else if(d.type==="engineer" && local[d.sector].owner==="enemy" &&
+             local[d.sector].cover<2 && Math.random()<.28){
+      orders[d.id]={kind:"build"};
+    }else if(best!==null && Math.random()<.78){
+      orders[d.id]={kind:"move",sector:best};
+    }else{
+      orders[d.id]={kind:"hold"};
     }
   }
-  S.enemyOrders=orders;
+  game.enemyOrders=orders;
 }
-
-function showCrawl(ep) {
-  clearTimeout(crawlTimer);
-  const e=EPISODES[ep];
-  $("crawlText").innerHTML=`<h3>ЭПИЗОД ${ep+1}</h3><h2>${escapeHTML(e.name.toUpperCase())}</h2><p>${escapeHTML(e.text)}</p><p>На небольшом участке фронта командиры готовятся к одновременному наступлению. Судьба сектора зависит от их решений...</p>`;
-  const overlay=$("crawlOverlay");
-  overlay.classList.remove("show");
-  void overlay.offsetWidth;
-  overlay.classList.add("show");
-  crawlTimer=setTimeout(hideCrawl,25000);
-}
-function hideCrawl(){ clearTimeout(crawlTimer); $("crawlOverlay").classList.remove("show"); }
-
-function setOrder(u,order) {
-  if(!u || u.side!=="player" || S.finished) return;
-  S.orders[u.id]=order;
-  log(`${unitName(u)}: ${orderText(order)}.`);
-  renderUI();
-}
-function orderText(o) {
-  if(!o) return "оборона";
-  if(o.kind==="move") return "движение: "+SECTORS[o.sector].name;
+function orderName(o){
+  if(!o || o.kind==="hold") return "оборона";
+  if(o.kind==="move") return "наземное движение: "+SECTORS[o.sector].name;
   if(o.kind==="travel") return "перелёт: "+PLANETS[o.planet].name;
-  if(o.kind==="fortify") return "укрепление";
-  if(o.kind==="hold") return "оборона";
+  if(o.kind==="build") return "построить укрытие";
   return "оборона";
 }
-
-function power(u,side,planet,sector) {
-  let result=TYPES[u.type].power*(u.hp/100);
-  const friends=unitsAt(planet,sector,side);
-  if(friends.some(x=>x.type==="jedi" && side==="player")) result*=1.12;
-  if(friends.some(x=>x.type==="ruler" && side==="enemy")) result*=1.12;
-  if(friends.some(x=>x.type==="sith" && side==="enemy")) result*=1.08;
-  const sec=S.planets[planet].sectors[sector];
-  if(sec.owner===side) result*=1+sec.fort*.08;
-  if(S.difficulty==="easy" && side==="enemy") result*=.9;
-  if(S.difficulty==="hard" && side==="enemy") result*=1.08;
-  return result;
+function setOrder(d,o){
+  if(!d || d.side!=="player" || sim || game.finished) return;
+  game.orders[d.id]=o;
+  log(`${divisionName(d)}: ${orderName(o)}.`);
+  renderUI();
+}
+function showIntro(ep){
+  clearTimeout(introTimer);
+  const data=EPISODES[ep];
+  $("crawl").innerHTML=
+    `<h3>ЭПИЗОД ${ep+1}</h3>
+     <h2>${esc(data.name.toUpperCase())}</h2>
+     <p>${esc(data.text)}</p>
+     <p>На маленьком участке огромного фронта командиры отдают приказы.
+     Два противника готовятся к одновременному наступлению...</p>`;
+  const intro=$("intro");
+  intro.classList.remove("show");
+  void intro.offsetWidth;
+  intro.classList.add("show");
+  introTimer=setTimeout(hideIntro,30000);
+}
+function hideIntro(){
+  clearTimeout(introTimer);
+  $("intro").classList.remove("show");
 }
 
-function resolveTurn() {
-  if(!S || S.finished) return;
-  const unordered=S.units.filter(u=>u.side==="player" && u.hp>0 && !S.orders[u.id]).length;
-  if(unordered && !confirm(`${unordered} соединений без приказа будут обороняться. Завершить ход?`)) return;
+function startTurn(){
+  if(!game || game.finished || sim) return;
+  const idle=game.divisions.filter(d=>d.side==="player" && !game.orders[d.id]).length;
+  if(idle && !confirm(`${idle} соединений без приказа останутся на месте. Продолжить?`)) return;
 
-  const allOrders={...S.enemyOrders,...S.orders};
-  const oldPositions={};
-  S.units.forEach(u=>oldPositions[u.id]={planet:u.planet,sector:u.sector});
+  const orders={...game.enemyOrders,...game.orders};
+  const old={};
+  for(const d of game.divisions) old[d.id]={planet:d.planet,sector:d.sector};
 
-  for(const u of S.units.filter(x=>x.hp>0)) {
-    const o=allOrders[u.id] || {kind:"hold"};
-    if(o.kind==="move" && connected(u.sector,o.sector,SLINKS)) u.sector=o.sector;
-    else if(o.kind==="travel" && connected(u.planet,o.planet,LINKS)) {
-      const from=u.planet;
-      u.planet=o.planet;
-      u.sector=o.planet>from?0:4;
-    } else if(o.kind==="fortify" && u.side==="player") {
-      const sec=S.planets[u.planet].sectors[u.sector];
-      if(sec.owner==="player") sec.fort=Math.min(3,sec.fort+1);
+  // Сначала применяем все перемещения из заранее заданных приказов.
+  for(const d of game.divisions){
+    const o=orders[d.id] || {kind:"hold"};
+    if(o.kind==="move" && linked(d.sector,o.sector,GROUND_LINKS)){
+      d.sector=o.sector;
+    }else if(o.kind==="travel" && linked(d.planet,o.planet,SPACE_LINKS)){
+      const from=d.planet;
+      d.planet=o.planet;
+      d.sector=o.planet>from?0:4;
+    }else if(o.kind==="build" && d.type==="engineer"){
+      const sec=game.planets[d.planet].sectors[d.sector];
+      if(sec.owner===d.side){
+        sec.cover=Math.min(3,sec.cover+1);
+        log(`${divisionName(d)}: построено укрытие на ${PLANETS[d.planet].name}.`);
+      }
     }
   }
 
-  // Встречные дивизии не проходят друг сквозь друга.
-  const alive=S.units.filter(u=>u.hp>0);
-  for(const a of alive.filter(u=>u.side==="player")) {
-    for(const b of alive.filter(u=>u.side==="enemy")) {
-      const oa=oldPositions[a.id], ob=oldPositions[b.id];
+  // Встречное движение по земле приводит обе дивизии к одному полю боя.
+  const pdiv=game.divisions.filter(d=>d.side==="player");
+  const ediv=game.divisions.filter(d=>d.side==="enemy");
+  for(const a of pdiv){
+    for(const b of ediv){
+      const oa=old[a.id], ob=old[b.id];
       if(oa.planet===ob.planet && a.planet===oa.planet && b.planet===ob.planet &&
-         oa.sector===b.sector && ob.sector===a.sector && oa.sector!==ob.sector) {
+         oa.sector===b.sector && ob.sector===a.sector && oa.sector!==ob.sector){
         b.sector=a.sector;
       }
+      // Встречные перелёты перехватываются: дивизии высаживаются
+      // на одной планете и сражаются, без автоматических потерь.
       if(oa.planet===b.planet && ob.planet===a.planet &&
-         oa.planet!==ob.planet && a.planet!==oa.planet && b.planet!==ob.planet) {
-        const dmgA=12+rand(10), dmgB=12+rand(10);
-        a.hp-=dmgA; b.hp-=dmgB;
-        log(`Космический перехват: ${unitName(a)} и ${unitName(b)} потеряли ${dmgA} и ${dmgB} прочности.`);
+         oa.planet!==ob.planet && a.planet!==oa.planet && b.planet!==ob.planet){
+        b.planet=a.planet;
+        b.sector=a.sector;
+        log(`Перехват транспортов: бой на планете ${PLANETS[a.planet].name}.`);
       }
     }
   }
 
-  for(let p=0;p<PLANETS.length;p++) {
-    for(let s=0;s<SECTORS.length;s++) {
-      const A=unitsAt(p,s,"player"), B=unitsAt(p,s,"enemy");
-      if(A.length && B.length) {
-        const pa=A.reduce((v,u)=>v+power(u,"player",p,s),0);
-        const pb=B.reduce((v,u)=>v+power(u,"enemy",p,s),0);
-        const visible=playerVision(p,s);
-        const losses=[];
-        for(const u of A) {
-          const d=clamp(Math.round((13+rand(10))*pb/Math.max(.6,pa)/TYPES[u.type].defense),5,45);
-          u.hp-=d; losses.push({u,d});
-        }
-        for(const u of B) {
-          const d=clamp(Math.round((13+rand(10))*pa/Math.max(.6,pb)/TYPES[u.type].defense),5,45);
-          u.hp-=d; losses.push({u,d});
-        }
-        if(visible) {
-          log(`Бой: ${PLANETS[p].name}, ${SECTORS[s].name}. Потери сторон: ${losses.filter(x=>x.u.side==="player").reduce((v,x)=>v+x.d,0)} / ${losses.filter(x=>x.u.side==="enemy").reduce((v,x)=>v+x.d,0)}.`);
-          if(S.view==="planet" && S.planet===p) makeBattleEffects(p,s,losses);
-        }
+  const battles=[];
+  for(let p=0;p<PLANETS.length;p++){
+    for(let s=0;s<SECTORS.length;s++){
+      if(at(p,s,"player").length && at(p,s,"enemy").length){
+        battles.push(makeBattle(p,s));
       }
-      const leftA=unitsAt(p,s,"player"), leftB=unitsAt(p,s,"enemy");
-      if(leftA.length && !leftB.length) S.planets[p].sectors[s].owner="player";
-      if(leftB.length && !leftA.length) S.planets[p].sectors[s].owner="enemy";
     }
   }
-  for(const u of S.units.filter(x=>x.hp<=0)) {
-    if(u.side==="player" || playerVision(u.planet,u.sector))
-      log(`${unitName(u)} уничтожена: ${PLANETS[u.planet].name}.`);
-  }
-  S.units=S.units.filter(u=>u.hp>0);
-  const income=S.planets.reduce((v,p,i)=>v+(planetOwner(i)==="player"?35:0),0);
-  const senators=S.units.filter(u=>u.side==="player" && u.type==="senator").length;
-  S.credits+=income+senators*20;
-  log(`Доход: ${income} кредитов; сенаторы: +${senators*20}.`);
-  S.turn++;
-  S.scans=S.scans.filter(x=>x.until>=S.turn);
-  S.orders={};
-  updateMemories();
+
+  sim={battles,time:0,maxTime:26,finished:false};
+  game.orders={};
   selected=null;
 
-  const ep=EPISODES[S.episode];
-  const needed=S.episode<2?3:4;
-  if(planetOwner(0)==="enemy") finish(false,"Штаб пал. Кампания проиграна.");
-  else if(S.turn>ep.turns) {
-    const controlled=PLANETS.filter((_,i)=>planetOwner(i)==="player").length;
-    finish(controlled>=needed,`Под вашим контролем ${controlled} планет из необходимых ${needed}.`);
-  } else if(!S.units.some(u=>u.side==="player")) finish(false,"Все ваши дивизии уничтожены.");
-  else {
-    planEnemy();
-    log(`Ход ${S.turn}. Противник зафиксировал приказы до вашего планирования.`);
+  if(battles.length){
+    const visibleBattle=battles.find(b=>visibleToPlayer(b.planet,b.sector));
+    if(visibleBattle){
+      game.view="planet";
+      game.planet=visibleBattle.planet;
+      camera={x:0,y:0,zoom:1};
+    }
+    log(`Исполнение приказов: полей сражения — ${battles.length}.`);
+  }else{
+    log("Приказы исполнены без столкновений.");
+    finishTurn();
   }
   renderUI();
 }
 
-function finish(win,text) {
-  S.finished=true;
-  if(win) {
-    try {
-      const wins=JSON.parse(localStorage.getItem(WINS)||"[]");
-      wins[S.episode]=true;
-      localStorage.setItem(WINS,JSON.stringify(wins));
-    } catch(e) {}
+function makeBattle(planet,sector){
+  const divisions=[...at(planet,sector,"player"),...at(planet,sector,"enemy")];
+  const fighters=[];
+  const cover=[];
+  const terrainCover=game.planets[planet].sectors[sector].cover;
+  for(let i=0;i<4+terrainCover*2;i++){
+    cover.push({
+      x:random(.25,.75),y:random(.20,.80),
+      r:random(.025,.045)
+    });
   }
-  $("resultTitle").textContent=win?"Победа!":"Поражение";
-  $("resultText").textContent=text;
-  $("nextBtn").style.display=win && S.episode<EPISODES.length-1?"":"none";
+  for(const d of divisions){
+    const alive=aliveSoldiers(d);
+    alive.forEach((s,i)=>{
+      const side=d.side;
+      fighters.push({
+        soldierId:s.id,divisionId:d.id,side,type:d.type,
+        commander:s.commander,alive:true,
+        x:side==="player"?random(.08,.27):random(.73,.92),
+        y:clamp(.15+(i+Math.random())/Math.max(1,alive.length)*.7, .08,.92),
+        targetX:0,targetY:0,
+        cooldown:random(.1,1.6),
+        think:random(.1,.7),
+        coverIndex:-1,
+        deathTime:null,
+        facing:side==="player"?1:-1
+      });
+    });
+  }
+  return {planet,sector,fighters,cover,shots:[],flashes:[],time:0,done:false};
+}
+
+function segmentCircle(x1,y1,x2,y2,cx,cy,r){
+  const dx=x2-x1,dy=y2-y1;
+  const length=dx*dx+dy*dy;
+  const t=length?clamp(((cx-x1)*dx+(cy-y1)*dy)/length,0,1):0;
+  const x=x1+t*dx,y=y1+t*dy;
+  return (x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r;
+}
+function choosePosition(f,b){
+  const opponents=b.fighters.filter(x=>x.alive && x.side!==f.side);
+  if(!opponents.length) return;
+  let nearest=opponents[0], best=Infinity;
+  for(const e of opponents){
+    const d=distance(f,e);
+    if(d<best){best=d;nearest=e;}
+  }
+  f.facing=nearest.x>=f.x?1:-1;
+
+  // Боец выбирает доступное укрытие на своей стороне от противника.
+  let coverChoice=-1,coverScore=Infinity;
+  for(let i=0;i<b.cover.length;i++){
+    const c=b.cover[i];
+    const shieldX=c.x+(f.side==="player"?-c.r*1.3:c.r*1.3);
+    const score=Math.hypot(f.x-shieldX,f.y-c.y)+Math.random()*.18;
+    if(score<coverScore && score<.38){coverScore=score;coverChoice=i;}
+  }
+  if(coverChoice>=0 && Math.random()<.72){
+    const c=b.cover[coverChoice];
+    f.coverIndex=coverChoice;
+    f.targetX=clamp(c.x+(f.side==="player"?-c.r*1.3:c.r*1.3),.04,.96);
+    f.targetY=clamp(c.y+random(-.035,.035),.05,.95);
+  }else{
+    f.coverIndex=-1;
+    const preferred=f.type==="jedi"||f.type==="sith"?.14:.28;
+    const dir=nearest.x>f.x?1:-1;
+    f.targetX=clamp(nearest.x-dir*preferred+random(-.08,.08),.04,.96);
+    f.targetY=clamp(nearest.y+random(-.16,.16),.05,.95);
+  }
+}
+function updateBattle(b,dt){
+  if(b.done) return;
+  b.time+=dt;
+  const fighters=b.fighters;
+  for(const f of fighters){
+    if(!f.alive) continue;
+    const enemies=fighters.filter(x=>x.alive && x.side!==f.side);
+    if(!enemies.length) continue;
+    f.think-=dt;
+    f.cooldown-=dt;
+    if(f.think<=0){
+      choosePosition(f,b);
+      f.think=random(.7,1.5);
+    }
+    const dx=f.targetX-f.x,dy=f.targetY-f.y;
+    const dist=Math.hypot(dx,dy);
+    const speed=f.type==="scout"?.105:(f.type==="heavy"?.065:.08);
+    if(dist>.008){
+      const step=Math.min(dist,speed*dt);
+      f.x+=dx/dist*step;
+      f.y+=dy/dist*step;
+    }
+    if(f.cooldown<=0){
+      let target=enemies[0],best=Infinity;
+      for(const e of enemies){
+        const d=distance(f,e);
+        if(d<best){best=d;target=e;}
+      }
+      if(best<.72){
+        f.facing=target.x>=f.x?1:-1;
+        const accuracy=f.type==="scout"?.020:f.type==="heavy"?.032:.026;
+        const aimX=target.x+random(-accuracy,accuracy);
+        const aimY=target.y+random(-accuracy,accuracy);
+        const vx=aimX-f.x,vy=aimY-f.y,len=Math.hypot(vx,vy)||1;
+        b.shots.push({
+          x:f.x,y:f.y,px:f.x,py:f.y,
+          vx:vx/len*.78,vy:vy/len*.78,
+          side:f.side,life:1.5
+        });
+        b.flashes.push({x:f.x,y:f.y,life:.10,side:f.side});
+        f.cooldown=random(.7,1.4)*(f.type==="heavy"?.85:1);
+      }else{
+        f.cooldown=.2;
+      }
+    }
+  }
+
+  for(const shot of b.shots){
+    shot.px=shot.x;shot.py=shot.y;
+    shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;
+    let blocked=false;
+
+    // Снаряды действительно сталкиваются с укрытиями.
+    for(const c of b.cover){
+      if(segmentCircle(shot.px,shot.py,shot.x,shot.y,c.x,c.y,c.r)){
+        blocked=true;
+        b.flashes.push({x:shot.x,y:shot.y,life:.13,side:"impact"});
+        break;
+      }
+    }
+    if(blocked){shot.life=0;continue;}
+
+    for(const f of fighters){
+      if(!f.alive || f.side===shot.side) continue;
+      if(segmentCircle(shot.px,shot.py,shot.x,shot.y,f.x,f.y,.017)){
+        f.alive=false;
+        f.deathTime=b.time;
+        shot.life=0;
+        b.flashes.push({x:f.x,y:f.y,life:.18,side:"impact"});
+        break;
+      }
+    }
+  }
+  b.shots=b.shots.filter(s=>s.life>0 && s.x>0 && s.x<1 && s.y>0 && s.y<1);
+  for(const f of b.flashes) f.life-=dt;
+  b.flashes=b.flashes.filter(f=>f.life>0);
+  const a=fighters.some(f=>f.alive && f.side==="player");
+  const e=fighters.some(f=>f.alive && f.side==="enemy");
+  if(!a || !e || b.time>=sim.maxTime) b.done=true;
+}
+
+function updateSimulation(dt){
+  if(!sim || sim.finished) return;
+  sim.time+=dt;
+  for(const b of sim.battles) updateBattle(b,dt);
+  if(sim.battles.every(b=>b.done)) finishTurn();
+}
+function finishTurn(){
+  if(!sim || sim.finished) return;
+  sim.finished=true;
+
+  for(const b of sim.battles){
+    for(const f of b.fighters){
+      if(f.alive) continue;
+      const d=game.divisions.find(x=>x.id===f.divisionId);
+      const soldier=d && d.soldiers.find(x=>x.id===f.soldierId);
+      if(soldier) soldier.alive=false;
+    }
+    const pLeft=b.fighters.filter(f=>f.alive && f.side==="player").length;
+    const eLeft=b.fighters.filter(f=>f.alive && f.side==="enemy").length;
+    log(`Бой: ${PLANETS[b.planet].name}, ${SECTORS[b.sector].name}. Выжили: Республика ${pLeft}, автоматоны ${eLeft}.`);
+  }
+
+  for(const d of game.divisions){
+    if(aliveSoldiers(d).length===0){
+      if(d.side==="player" || visibleToPlayer(d.planet,d.sector))
+        log(`${divisionName(d)}: соединение уничтожено.`);
+    }
+  }
+  game.divisions=game.divisions.filter(d=>aliveSoldiers(d).length>0);
+
+  for(let p=0;p<PLANETS.length;p++){
+    for(let s=0;s<SECTORS.length;s++){
+      const a=at(p,s,"player").length;
+      const b=at(p,s,"enemy").length;
+      if(a && !b) game.planets[p].sectors[s].owner="player";
+      if(b && !a) game.planets[p].sectors[s].owner="enemy";
+    }
+  }
+
+  const planets=PLANETS.filter((_,i)=>ownerOfPlanet(i)==="player").length;
+  const senator=game.divisions.some(d=>d.side==="player" && d.type==="senator");
+  const income=planets*35+(senator?25:0);
+  game.credits+=income;
+  log(`Доход: ${income} кредитов${senator?", включая помощь сенатора":""}.`);
+
+  game.turn++;
+  game.scansActive=game.scansActive.filter(x=>x.until>=game.turn);
+  remember();
+
+  const episode=EPISODES[game.episode];
+  if(ownerOfPlanet(0)==="enemy"){
+    finishGame(false,"Противник захватил штаб.");
+  }else if(!game.divisions.some(d=>d.side==="player")){
+    finishGame(false,"Все ваши соединения уничтожены.");
+  }else if(game.turn>episode.turns){
+    finishGame(planets>=episode.goal,
+      `Под вашим контролем ${planets} планет; необходимо ${episode.goal}.`);
+  }else{
+    planEnemy();
+    log(`Ход ${game.turn}: противник зафиксировал приказы до вашего планирования.`);
+  }
+
+  // Последние павшие и следы боя остаются видимыми до следующего хода.
+  renderUI();
+}
+function finishGame(win,message){
+  game.finished=true;
+  $("resultTitle").textContent=win?"Победа":"Поражение";
+  $("resultText").textContent=message;
+  $("next").style.display=win && game.episode<EPISODES.length-1?"":"none";
   $("result").classList.add("show");
 }
 
-function makeBattleEffects(p,s,losses) {
-  const sec=SECTORS[s];
-  for(const item of losses) {
-    const count=Math.min(4,Math.floor(item.d/8));
-    for(let i=0;i<count;i++) {
-      bodies.push({
-        planet:p,sector:s,side:item.u.side,type:item.u.type,
-        dx:(Math.random()-.5)*65,dy:(Math.random()-.5)*38,
-        angle:Math.random()*Math.PI, born:performance.now()
-      });
-    }
-  }
-  bodies=bodies.slice(-100);
-  for(let i=0;i<12;i++) effects.push({
-    planet:p,sector:s,side:i%2?"player":"enemy",
-    dx:(Math.random()-.5)*80,dy:(Math.random()-.5)*45,
-    born:performance.now(), delay:i*90
-  });
+function recruit(type){
+  if(sim && !sim.finished) return;
+  if(!(type in COST)) return;
+  if(game.credits<COST[type]){alert("Недостаточно кредитов.");return;}
+  if(ownerOfPlanet(0)!=="player"){alert("Штаб не контролируется Республикой.");return;}
+  if(at(0,0,"enemy").length){alert("Штаб занят противником.");return;}
+  game.credits-=COST[type];
+  const d=addDivision("player",type,0,0);
+  log(`Подкрепление: ${divisionName(d)} прибыло в штаб.`);
+  renderUI();
+}
+function scan(){
+  if(game.view!=="planet" || sim && !sim.finished) return;
+  if(game.scans<=0){alert("Заряды разведки закончились.");return;}
+  game.scans--;
+  game.scansActive.push({planet:game.planet,until:game.turn+1});
+  // visibleToPlayer использует scansActive ниже через общий объект.
+  remember();
+  log(`Разведана планета ${PLANETS[game.planet].name}.`);
+  renderUI();
 }
 
-function recruit(type) {
-  const costs={infantry:130,heavy:180,scout:150,jedi:260,senator:220};
-  const cost=costs[type];
-  if(S.credits<cost){ alert("Недостаточно кредитов."); return; }
-  if(planetOwner(0)!=="player"){ alert("Штаб не под вашим контролем."); return; }
-  if(unitsAt(0,0,"enemy").length){ alert("Нельзя нанимать во время боя в штабе."); return; }
-  S.credits-=cost;
-  const u=createUnit("player",type,0,0);
-  S.units.push(u);
-  log(`Нанята ${unitName(u)} в штабе.`);
-  renderUI();
+// Дополняем проверку видимости активной разведкой.
+const baseVisibility=visibleToPlayer;
+visibleToPlayer=function(p,s){
+  return baseVisibility(p,s) ||
+    game.scansActive.some(x=>x.planet===p && x.until>=game.turn);
+};
+
+function save(){
+  if(!game) return;
+  if(sim && !sim.finished){
+    alert("Сохранение доступно после завершения исполнения приказов.");
+    return;
+  }
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify(game));
+    alert("Игра сохранена.");
+  }catch(e){alert("Не удалось записать сохранение в браузер.");}
 }
-function scanPlanet() {
-  if(S.view!=="planet") return;
-  if(S.scansLeft<=0){ alert("Заряды разведки закончились."); return; }
-  S.scansLeft--;
-  S.scans.push({planet:S.planet,until:S.turn+1});
-  updateMemories();
-  log(`Разведка: ${PLANETS[S.planet].name}. Действует до конца следующего хода.`);
-  renderUI();
-}
-function saveGame() {
-  if(!S) return;
-  try { localStorage.setItem(SAVE,JSON.stringify(S)); alert("Игра сохранена."); }
-  catch(e){ alert("Не удалось сохранить игру: хранилище недоступно."); }
-}
-function loadGame() {
-  try {
-    const data=JSON.parse(localStorage.getItem(SAVE)||"null");
-    if(!data || data.version!==5 || !Array.isArray(data.units) || !data.enemyOrders)
-      throw Error("Нет сохранения");
-    S=data; selected=null; inspected=null; camera={x:0,y:0,zoom:1};
-    effects=[]; bodies=[];
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+    if(!data || data.version!==6 || !Array.isArray(data.divisions) || !data.enemyOrders)
+      throw new Error("invalid");
+    game=data;
+    sim=null;
+    selected=null;
+    inspected=null;
+    camera={x:0,y:0,zoom:1};
     $("menu").classList.remove("show");
     $("result").classList.remove("show");
     renderUI();
-  } catch(e){ alert("Сохранение версии 0.5 не найдено или повреждено."); }
+  }catch(e){alert("Сохранение версии 0.6 не найдено или повреждено.");}
 }
 
-function renderUI() {
-  if(!S) return;
-  const ep=EPISODES[S.episode];
-  $("status").textContent=`Эп. ${S.episode+1} · ход ${Math.min(S.turn,ep.turns)}/${ep.turns} · ${S.credits} кр.`;
-  $("endBtn").disabled=S.finished;
-  const sidebar=$("sidebar");
-  let html=`<h2>${escapeHTML(ep.name)}</h2>
-    <p class="small">${escapeHTML(ep.objective)}</p>
-    <p class="small">План ИИ зафиксирован на этот ход. Ваши новые приказы ему недоступны.</p>`;
+function renderUI(){
+  if(!game) return;
+  const ep=EPISODES[game.episode];
+  const running=!!(sim && !sim.finished);
+  $("status").textContent=
+    `Эп. ${game.episode+1} · ход ${Math.min(game.turn,ep.turns)}/${ep.turns} · ${game.credits} кр.`;
+  $("end").disabled=running || game.finished;
+  $("speed").textContent=`Скорость ×${playbackSpeed}`;
 
-  if(S.view==="space") {
-    html+=`<h3>Космический участок</h3>
-      <p>Цвет планеты определяется большинством территорий. Линии показывают доступные перелёты.</p>`;
-    if(inspected!==null) {
-      const p=inspected;
-      const owner=planetOwner(p);
-      html+=`<div class="card"><b>${PLANETS[p].name}</b><br>
-        Контроль: ${owner==="neutral"?"спорный":factionName(owner)}
-        <div class="row"><button data-action="open" data-id="${p}">Открыть поверхность</button></div></div>`;
+  let h=`<h2>${esc(ep.name)}</h2>
+    <p>Цель: удержать штаб и к концу кампании контролировать ${ep.goal} планет.</p>
+    <p class="small">${running
+      ?"Идёт одновременное исполнение. Солдаты действуют самостоятельно."
+      :"План противника зафиксирован до ваших новых приказов."}</p>`;
+
+  if(game.view==="space"){
+    h+=`<h3>Космический участок</h3>
+      <p class="small">Линии показывают маршруты перелётов.</p>`;
+    if(inspected!==null){
+      h+=`<div class="card"><b>${PLANETS[inspected].name}</b>
+        <p>Контроль: ${ownerLabel(ownerOfPlanet(inspected))}</p>
+        <button data-action="open" data-id="${inspected}">Открыть поверхность</button></div>`;
     }
-  } else {
-    const p=S.planet;
-    html+=`<h3>${PLANETS[p].name} · поверхность</h3>
-      <p class="small">Выберите дивизию, затем соседнюю территорию. Удерживаемые территории постепенно меняют контроль.</p>
-      <div class="row"><button data-action="scan">Разведать планету (${S.scansLeft})</button></div>`;
+  }else{
+    const p=game.planet;
+    h+=`<h3>${PLANETS[p].name} · поверхность</h3>
+      <p class="small">Выберите дивизию и соседнюю территорию.</p>
+      <div class="row"><button data-action="scan" ${running?"disabled":""}>
+      Разведка (${game.scans})</button></div>`;
   }
 
-  const u=S.units.find(x=>x.id===selected && x.side==="player");
-  if(u) {
-    html+=`<div class="card"><b>${escapeHTML(unitName(u))}</b>
-      <p>Прочность: ${Math.max(0,u.hp)} / 100<br>
-      Место: ${PLANETS[u.planet].name}, ${SECTORS[u.sector].name}<br>
-      Приказ: <span class="gold">${escapeHTML(orderText(S.orders[u.id]))}</span></p>
+  const d=game.divisions.find(x=>x.id===selected && x.side==="player");
+  if(d){
+    const commander=d.soldiers.find(x=>x.commander);
+    h+=`<div class="card"><b>${esc(divisionName(d))}</b>
+      <p>Бойцов: ${aliveSoldiers(d).length}/${d.soldiers.length}<br>
+      Командир: ${commander && commander.alive?"жив":"погиб"}<br>
+      Место: ${PLANETS[d.planet].name}, ${SECTORS[d.sector].name}<br>
+      Приказ: ${esc(orderName(game.orders[d.id]))}</p>
       <div class="row">
-        <button data-action="hold">Оборона</button>
-        <button data-action="fortify">Укрепиться</button>
-        <button data-action="cancel">Отменить приказ</button>
+        <button data-action="hold" ${running?"disabled":""}>Оборона</button>
+        ${d.type==="engineer"
+          ?`<button data-action="build" ${running?"disabled":""}>Построить укрытие</button>`:""}
+        <button data-action="cancel" ${running?"disabled":""}>Отменить приказ</button>
       </div></div>`;
   }
-  const list=S.units.filter(x=>x.side==="player" && (S.view==="space" || x.planet===S.planet));
-  html+=`<h3>Ваши соединения (${list.length})</h3>`;
-  if(!list.length) html+=`<p class="small">На этой планете ваших дивизий нет.</p>`;
-  for(const x of list) {
-    html+=`<button class="unit ${selected===x.id?"selected":""}" data-action="unit" data-id="${x.id}">
-      ${escapeHTML(unitName(x))} · ${x.hp} HP<br>
-      <span class="small">${PLANETS[x.planet].name} / ${SECTORS[x.sector].name} · ${escapeHTML(orderText(S.orders[x.id]))}</span>
-    </button>`;
+
+  const list=game.divisions.filter(d=>d.side==="player" &&
+    (game.view==="space" || d.planet===game.planet));
+  h+=`<h3>Ваши соединения (${list.length})</h3>`;
+  if(!list.length) h+=`<p class="small">Здесь ваших соединений нет.</p>`;
+  for(const d of list){
+    h+=`<button class="unit ${selected===d.id?"selected":""}"
+      data-action="unit" data-id="${d.id}">
+      ${esc(divisionName(d))} · ${aliveSoldiers(d).length}/${d.soldiers.length}
+      <br><span class="small">${PLANETS[d.planet].name} / ${SECTORS[d.sector].name}
+      · ${esc(orderName(game.orders[d.id]))}</span></button>`;
   }
-  html+=`<h3>Подкрепления в штабе</h3>
-    <div class="row">
-      <button data-action="recruit" data-type="infantry">Пехота 130</button>
-      <button data-action="recruit" data-type="heavy">Тяжёлая 180</button>
-      <button data-action="recruit" data-type="scout">Разведка 150</button>
-      <button data-action="recruit" data-type="jedi">Джедай 260</button>
-      <button data-action="recruit" data-type="senator">Сенатор 220</button>
+
+  h+=`<h3>Подкрепления в штабе</h3><div class="row">
+    <button data-action="recruit" data-type="infantry" ${running?"disabled":""}>Пехота 150</button>
+    <button data-action="recruit" data-type="heavy" ${running?"disabled":""}>Тяжёлая 190</button>
+    <button data-action="recruit" data-type="scout" ${running?"disabled":""}>Разведка 170</button>
+    <button data-action="recruit" data-type="engineer" ${running?"disabled":""}>Инженеры 180</button>
     </div>
-    <p class="small">Джедай усиливает союзников в своей территории. Сенатор приносит 20 кредитов за ход. Правитель автоматонов и ситх усиливают врагов поблизости. Разведчики видят соседние территории.</p>
-    <h3>Журнал</h3><div id="log">${S.log.map(x=>`<div>${escapeHTML(x)}</div>`).join("")}</div>`;
-  sidebar.innerHTML=html;
-  $("hint").textContent=S.view==="space"
-    ?"Планета: выбрать. Двойное нажатие: поверхность. Своя дивизия → соседняя планета: перелёт."
-    :"Своя дивизия → соседняя территория: приказ. Перетаскивание пустого места: камера; колесо: масштаб.";
+    <p class="small">Инженеры строят укрытия на своей территории. Разведчики видят соседние территории. Сенатор даёт дополнительный доход. Уникальных персонажей нанять нельзя.</p>
+    <h3>Журнал</h3><div id="log">${game.log.map(x=>`<div>${esc(x)}</div>`).join("")}</div>`;
+
+  $("panel").innerHTML=h;
+  $("hint").textContent=running
+    ?"Идёт бой. Можно осмотреть планеты и изменить скорость."
+    :game.view==="space"
+      ?"Выберите дивизию и соседнюю планету. Двойное нажатие открывает поверхность."
+      :"Выберите дивизию и соседнюю территорию. Перетаскивание — камера; колесо или два пальца — масштаб.";
+}
+function ownerLabel(o){
+  return o==="player"?"Республика":o==="enemy"?"автоматоны":"спорный";
 }
 
-$("sidebar").addEventListener("click",e=>{
+$("panel").addEventListener("click",e=>{
   const b=e.target.closest("button[data-action]");
-  if(!b || !S || S.finished) return;
+  if(!b || !game) return;
   const action=b.dataset.action;
-  const u=S.units.find(x=>x.id===selected && x.side==="player");
-  if(action==="open"){S.view="planet";S.planet=+b.dataset.id;selected=null;camera={x:0,y:0,zoom:1};}
-  if(action==="unit") selected=+b.dataset.id;
-  if(action==="scan") scanPlanet();
-  if(action==="hold" && u) setOrder(u,{kind:"hold"});
-  if(action==="fortify" && u) {
-    if(S.planets[u.planet].sectors[u.sector].owner!=="player") alert("Укрепляться можно только на своей территории.");
-    else setOrder(u,{kind:"fortify"});
+  const running=!!(sim && !sim.finished);
+  const d=game.divisions.find(x=>x.id===selected && x.side==="player");
+  if(action==="open"){
+    game.view="planet";game.planet=+b.dataset.id;
+    selected=null;camera={x:0,y:0,zoom:1};
+  }else if(action==="unit"){
+    selected=+b.dataset.id;
+  }else if(!running && action==="scan"){
+    scan();
+  }else if(!running && action==="hold" && d){
+    setOrder(d,{kind:"hold"});
+  }else if(!running && action==="build" && d && d.type==="engineer"){
+    if(game.planets[d.planet].sectors[d.sector].owner!==d.side)
+      alert("Строить можно только на своей территории.");
+    else setOrder(d,{kind:"build"});
+  }else if(!running && action==="cancel" && d){
+    delete game.orders[d.id];
+  }else if(!running && action==="recruit"){
+    recruit(b.dataset.type);
   }
-  if(action==="cancel" && u) delete S.orders[u.id];
-  if(action==="recruit") recruit(b.dataset.type);
   renderUI();
 });
 
-function resize() {
-  const r=canvas.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1, quality==="low"?1:1.5);
-  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
-  if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
+function resize(){
+  const rect=canvas.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio||1,quality==="low"?1:1.5);
+  const w=Math.max(1,Math.round(rect.width*dpr));
+  const h=Math.max(1,Math.round(rect.height*dpr));
+  if(canvas.width!==w || canvas.height!==h){
+    canvas.width=w;canvas.height=h;
+  }
   ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-window.addEventListener("resize",resize);
-
-function dims(){ const r=canvas.getBoundingClientRect(); return {w:r.width,h:r.height}; }
-function worldPoint(x,y) {
-  const {w,h}=dims();
-  return {x:w/2+(x*w-w/2)*camera.zoom+camera.x,
-          y:h/2+(y*h-h/2)*camera.zoom+camera.y};
+function dimensions(){
+  const r=canvas.getBoundingClientRect();
+  return {w:r.width,h:r.height};
 }
-function circle(x,y,r,fill,stroke) {
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+function point(x,y){
+  const {w,h}=dimensions();
+  return {
+    x:w/2+(x*w-w/2)*camera.zoom+camera.x,
+    y:h/2+(y*h-h/2)*camera.zoom+camera.y
+  };
+}
+function circle(x,y,r,fill,stroke){
+  ctx.beginPath();ctx.arc(x,y,Math.max(.1,r),0,Math.PI*2);
   if(fill){ctx.fillStyle=fill;ctx.fill();}
-  if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
 }
-function line(x1,y1,x2,y2,color,width=1) {
+function line(x1,y1,x2,y2,color,width=1){
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
 }
-function text(t,x,y,color="#fff",size=12,align="center") {
-  ctx.font=`600 ${size}px system-ui`;ctx.textAlign=align;
-  ctx.fillStyle=color;ctx.fillText(t,x,y);
-}
-function poly(points,fill,stroke) {
+function poly(points,fill,stroke){
   ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
   for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
-  if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
 }
-function hit(x,y,r,kind,id) {hitRegions.push({x,y,r,kind,id});}
-function drawBackground(w,h) {
-  ctx.fillStyle="#07101b";ctx.fillRect(0,0,w,h);
-  for(let i=0;i<90;i++){
-    const x=((i*173+47)%997)/997*w, y=((i*313+71)%991)/991*h;
-    ctx.fillStyle=i%7===0?"#a5c9e6":"#57708a";
-    ctx.fillRect(x,y,i%9===0?2:1,i%9===0?2:1);
+function text(t,x,y,color="#fff",size=12){
+  ctx.font=`600 ${size}px system-ui`;ctx.textAlign="center";
+  ctx.fillStyle=color;ctx.fillText(t,x,y);
+}
+function region(x,y,r,kind,id){hits.push({x,y,r,kind,id});}
+function drawStars(w,h){
+  ctx.fillStyle="#07101d";ctx.fillRect(0,0,w,h);
+  for(let i=0;i<80;i++){
+    const x=((i*173+47)%997)/997*w;
+    const y=((i*313+71)%991)/991*h;
+    ctx.fillStyle=i%8?"#5d7891":"#cbe5fa";
+    ctx.fillRect(x,y,i%9?1:2,i%9?1:2);
   }
 }
-function drawSpace(w,h) {
-  drawBackground(w,h);
-  for(const [a,b] of LINKS){
-    const p=worldPoint(PLANETS[a].x,PLANETS[a].y),q=worldPoint(PLANETS[b].x,PLANETS[b].y);
-    line(p.x,p.y,q.x,q.y,"#38516d",2);
+function drawSpace(w,h){
+  drawStars(w,h);
+  for(const [a,b] of SPACE_LINKS){
+    const p=point(PLANETS[a].x,PLANETS[a].y);
+    const q=point(PLANETS[b].x,PLANETS[b].y);
+    line(p.x,p.y,q.x,q.y,"#405b77",2);
   }
   PLANETS.forEach((p,i)=>{
-    const q=worldPoint(p.x,p.y), r=clamp(19*camera.zoom,13,34);
-    const owner=planetOwner(i);
-    const c=owner==="player"?"#5cbde7":owner==="enemy"?"#e27c73":"#d0c17e";
-    circle(q.x,q.y,r+6,"#1c2e42",c);
-    const g=ctx.createRadialGradient(q.x-r*.3,q.y-r*.4,1,q.x,q.y,r);
-    g.addColorStop(0,BIOME[p.biome][1]);g.addColorStop(1,BIOME[p.biome][0]);
+    const q=point(p.x,p.y);
+    const r=clamp(20*camera.zoom,13,34);
+    const owner=ownerOfPlanet(i);
+    const border=owner==="player"?"#76d7ff":owner==="enemy"?"#ff8b83":"#e7d687";
+    circle(q.x,q.y,r+5,"#18293a",border);
+    const g=ctx.createRadialGradient(q.x-r*.3,q.y-r*.35,1,q.x,q.y,r);
+    g.addColorStop(0,BIOMES[p.biome][1]);g.addColorStop(1,BIOMES[p.biome][0]);
     circle(q.x,q.y,r,g);
-    line(q.x-r*.7,q.y,q.x+r*.7,q.y-r*.2,"#ffffff30",2);
-    text(p.name,q.x,q.y+r+19,"#ecf5ff",12);
-    const own=S.units.filter(u=>u.side==="player" && u.planet===i);
-    if(own.length){
-      circle(q.x+r,q.y-r,10,"#15638b","#8edfff");
-      text(String(own.length),q.x+r,q.y-r+4,"white",11);
+    line(q.x-r*.7,q.y,q.x+r*.65,q.y-r*.15,"#ffffff55",2);
+    text(p.name,q.x,q.y+r+18,"#fff",12);
+    const own=game.divisions.filter(d=>d.side==="player" && d.planet===i).length;
+    if(own){circle(q.x+r,q.y-r,10,"#146886","#8ce4ff");text(String(own),q.x+r,q.y-r+4,"#fff",11);}
+    const visible=game.divisions.filter(d=>d.side==="enemy" && d.planet===i && visibleToPlayer(i,d.sector)).length;
+    const memory=Object.values(game.memory).some(m=>m.planet===i);
+    if(visible || memory){
+      circle(q.x-r,q.y-r,10,"#833c3c","#ffb2aa");
+      text(visible?String(visible):"?",q.x-r,q.y-r+4,"#fff",11);
     }
-    const visibleEnemies=S.units.filter(u=>u.side==="enemy" && u.planet===i && playerVision(i,u.sector));
-    const remembered=Object.values(S.memory).filter(m=>m.planet===i);
-    if(visibleEnemies.length || remembered.length) {
-      circle(q.x-r,q.y-r,10,"#78393b","#ffaaaa");
-      text(visibleEnemies.length?String(visibleEnemies.length):"?",q.x-r,q.y-r+4,"white",11);
-    }
-    hit(q.x,q.y,r+12,"planet",i);
+    region(q.x,q.y,r+12,"planet",i);
   });
 }
-
-function drawTerrain(w,h,biome) {
-  const colors=BIOME[biome];
-  ctx.fillStyle=colors[0];ctx.fillRect(0,0,w,h);
+function drawTerrain(w,h,biome){
+  ctx.fillStyle=BIOMES[biome][0];ctx.fillRect(0,0,w,h);
   for(let i=0;i<65;i++){
-    const x=((i*127+31)%997)/997*w, y=((i*239+67)%991)/991*h;
-    ctx.fillStyle=i%3?"#ffffff09":"#00000018";
-    poly([[x,y],[x+18+i%17,y-5],[x+34+i%19,y+5],[x+5,y+10]],ctx.fillStyle);
+    const x=((i*127+31)%997)/997*w;
+    const y=((i*239+67)%991)/991*h;
+    poly([[x,y],[x+20,y-6],[x+38,y+4],[x+7,y+10]],
+      i%3?"#ffffff0b":"#00000018");
   }
 }
-function drawBuilding(x,y,side,scale) {
+function drawShip(x,y,side,scale){
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  poly([[-22,4],[-16,-12],[13,-12],[22,4]],"#5f6b72","#a2b1b9");
-  poly([[-22,4],[22,4],[22,16],[-22,16]],"#3f4b55","#8798a4");
-  ctx.fillStyle=side==="player"?"#69cfff":side==="enemy"?"#ff7777":"#d8c680";
-  ctx.fillRect(-5,-8,10,5);
+  poly([[-35,0],[-20,-12],[17,-12],[35,0],[20,9],[-22,9]],
+    side==="player"?"#a7bdca":"#897e79","#d7e1e4");
+  poly([[-9,-12],[-3,-22],[9,-22],[17,-12]],"#647885","#c8d5d9");
+  ctx.fillStyle="#19252d";ctx.fillRect(-7,1,15,8);
+  line(-7,9,-13,15,"#cbd6dc",2);
+  line(8,9,14,15,"#cbd6dc",2);
   ctx.restore();
 }
-function drawShip(x,y,side,scale) {
-  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  poly([[-34,0],[-20,-12],[16,-12],[35,0],[20,9],[-22,9]],side==="player"?"#a9bbc8":"#786f73","#d3d8dd");
-  poly([[-8,-12],[-3,-22],[10,-22],[17,-12]],"#647681","#c0ccd5");
-  ctx.fillStyle="#18222a";ctx.fillRect(-7,1,15,8);
-  line(-7,9,-13,15,"#cbd6dc",2);line(8,9,14,15,"#cbd6dc",2);
-  ctx.restore();
-}
-function drawSoldier(x,y,side,type,scale,dead=false) {
-  const t=TYPES[type]||TYPES.infantry;
+function drawSoldier(x,y,side,type,commander,dead,scale){
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   if(dead) ctx.rotate(Math.PI/2);
   const enemy=side==="enemy";
-  const armor=enemy?"#c4ad8c":t.color;
-  const dark=enemy?"#675b50":"#465764";
-  circle(0,12,7,"#00000045");
-  line(-3,5,-4,13,dark,2.6);line(3,5,4,13,dark,2.6);
-  if(type==="jedi" || type==="sith" || type==="senator") {
-    poly([[-5,-2],[5,-2],[8,10],[-8,10]],type==="jedi"?"#a98f6e":type==="sith"?"#362d38":"#8d6a99","#c0a88e");
-  } else {
+  const t=TYPES[type];
+  const armor=enemy?"#bca987":t.color;
+  const dark=enemy?"#65594c":"#435866";
+  circle(0,12,7,"#00000040");
+  line(-3,5,-4,13,dark,2.5);line(3,5,4,13,dark,2.5);
+
+  if(["jedi","sith","senator"].includes(type)){
+    poly([[-5,-2],[5,-2],[8,10],[-8,10]],
+      type==="jedi"?"#a68c69":type==="sith"?"#332d37":"#93729d","#cbb79d");
+  }else{
     poly([[-5,-4],[5,-4],[6,6],[0,8],[-6,6]],armor,dark);
-    if(type==="heavy") {
-      poly([[-8,-4],[-4,-7],[4,-7],[8,-4],[7,0],[-7,0]],enemy?"#81725d":"#8296a5",dark);
-      ctx.fillStyle="#555e62";ctx.fillRect(-8,0,3,6);
+    if(type==="heavy"){
+      poly([[-8,-4],[-4,-7],[4,-7],[8,-4],[7,0],[-7,0]],
+        enemy?"#81715d":"#8297a6",dark);
+      ctx.fillStyle="#65717a";ctx.fillRect(-9,-1,3,7);
     }
     if(type==="scout"){
-      ctx.fillStyle=enemy?"#8a7662":"#719478";ctx.fillRect(-6,-3,12,3);
+      ctx.fillStyle=enemy?"#8e7e64":"#6a9872";
+      ctx.fillRect(-6,-3,12,3);
+    }
+    if(type==="engineer"){
+      ctx.fillStyle="#e2a84b";ctx.fillRect(-7,0,4,7);
+      line(-8,3,-12,8,"#d9d4bd",2);
     }
     if(type==="ruler"){
-      poly([[-7,-6],[-4,-10],[0,-7],[4,-10],[7,-6],[5,-3],[-5,-3]],"#d9b66c","#6d4b28");
+      poly([[-7,-7],[-4,-11],[0,-8],[4,-11],[7,-7],[5,-3],[-5,-3]],
+        "#d5b35f","#624b2a");
     }
   }
-  circle(0,-8,4.5,enemy?"#b8a27f":type==="jedi"||type==="senator"?"#d9ad8a":"#e4edf1",dark);
-  if(type==="infantry"||type==="heavy"||type==="scout"){
-    ctx.fillStyle=enemy?"#66594e":"#344958";ctx.fillRect(-3,-9,6,2);
+  circle(0,-8,4.5,
+    type==="jedi"||type==="senator"?"#d7ac8a":enemy?"#b4a184":"#e7eef2",dark);
+  if(["infantry","heavy","scout","engineer"].includes(type)){
+    ctx.fillStyle=enemy?"#65574a":"#344a57";
+    ctx.fillRect(-3,-9,6,2);
+  }
+  if(commander){
+    ctx.fillStyle="#ffe36b";ctx.fillRect(-4,-12,8,2);
+    poly([[0,-20],[4,-16],[0,-12],[-4,-16]],"#ffe36b","#5c4712");
   }
   line(4,-1,9,2,dark,2);
   if(type==="jedi"||type==="sith"){
-    line(8,2,15,-9,type==="jedi"?"#66d7ff":"#ff5555",2.5);
-    line(8,2,15,-9,"#ffffff",.7);
-  } else if(type!=="senator"){
-    line(7,1,15,1,enemy?"#584a42":"#263d4b",2);
+    line(8,2,15,-9,type==="jedi"?"#6cddff":"#ff5757",3);
+    line(8,2,15,-9,"#fff",.8);
+  }else if(type!=="senator"){
+    line(7,1,15,1,enemy?"#574a42":"#263c48",2);
   }
   ctx.restore();
 }
-function drawPlanet(w,h) {
-  const p=S.planet, biome=PLANETS[p].biome;
-  drawTerrain(w,h,biome);
-  for(const [a,b] of SLINKS) {
-    const x=worldPoint(SECTORS[a].x,SECTORS[a].y),y=worldPoint(SECTORS[b].x,SECTORS[b].y);
-    line(x.x,x.y,y.x,y.y,"#1b2226aa",9*camera.zoom);
-    line(x.x,x.y,y.x,y.y,"#d5d3af55",2);
+function drawPlanet(w,h){
+  const p=game.planet;
+  drawTerrain(w,h,PLANETS[p].biome);
+
+  for(const [a,b] of GROUND_LINKS){
+    const x=point(SECTORS[a].x,SECTORS[a].y);
+    const y=point(SECTORS[b].x,SECTORS[b].y);
+    line(x.x,x.y,y.x,y.y,"#182027aa",9*camera.zoom);
+    line(x.x,x.y,y.x,y.y,"#e2dcb055",2);
   }
+
   SECTORS.forEach((sec,s)=>{
-    const q=worldPoint(sec.x,sec.y), r=clamp(31*camera.zoom,19,55);
-    const data=S.planets[p].sectors[s];
-    const color=data.owner==="player"?"#75d8ff":data.owner==="enemy"?"#ff8e85":"#e0d18e";
-    circle(q.x,q.y,r,"#15212bb8",color);
-    if(s===0||s===4) drawShip(q.x,q.y-r-20,data.owner,clamp(camera.zoom*.7,.45,.9));
-    else drawBuilding(q.x,q.y-r-15,data.owner,clamp(camera.zoom*.65,.4,.9));
-    text(sec.name,q.x,q.y+r+17,"#fff",11);
-    if(data.fort) text("ЩИТ "+data.fort,q.x,q.y+r+31,"#aaddff",10);
-    if(!playerVision(p,s)){
-      circle(q.x,q.y,r-4,"#07111a99");
-      text("?",q.x,q.y+6,"#d4e0e8",20);
+    const q=point(sec.x,sec.y);
+    const r=clamp(34*camera.zoom,22,55);
+    const data=game.planets[p].sectors[s];
+    const border=data.owner==="player"?"#80ddff":data.owner==="enemy"?"#ff9288":"#e2d491";
+    circle(q.x,q.y,r,"#17232cb5",border);
+    if(s===0||s===4) drawShip(q.x,q.y-r-18,data.owner,clamp(camera.zoom*.65,.4,.85));
+    else{
+      poly([[q.x-15,q.y-r-12],[q.x-10,q.y-r-23],[q.x+10,q.y-r-23],
+        [q.x+15,q.y-r-12]],"#7e8a89","#ced3c9");
     }
-    hit(q.x,q.y,r+8,"sector",s);
+    text(sec.name,q.x,q.y+r+17,"#fff",11);
+    if(data.cover) text(`УКРЫТИЯ ${data.cover}`,q.x,q.y+r+30,"#d5e5ae",10);
+    if(!visibleToPlayer(p,s)){
+      circle(q.x,q.y,r-3,"#08111b99");
+      text("?",q.x,q.y+6,"#dce8ef",20);
+      const memory=Object.values(game.memory).filter(m=>m.planet===p && m.sector===s);
+      if(memory.length){
+        const last=Math.max(...memory.map(m=>m.turn));
+        text(`? ${memory.length} · ход ${last}`,q.x,q.y+20,"#ffb4ad",10);
+      }
+    }
+    region(q.x,q.y,r+8,"sector",s);
   });
 
-  const high=quality==="high" || (quality==="auto" && frameAvg<26);
-  const maxFigures=high?7:3;
   for(let s=0;s<SECTORS.length;s++){
-    const q=worldPoint(SECTORS[s].x,SECTORS[s].y);
-    const own=unitsAt(p,s,"player");
-    const enemies=playerVision(p,s)?unitsAt(p,s,"enemy"):[];
-    const all=[...own,...enemies];
-    all.forEach((u,idx)=>{
-      const dx=(idx-(all.length-1)/2)*19*camera.zoom;
-      const baseX=q.x+dx, baseY=q.y+4;
-      const count=Math.max(1,Math.min(maxFigures,Math.ceil(u.hp/20)));
-      for(let i=0;i<count;i++) {
-        const fx=baseX+(i%3-1)*7*camera.zoom;
-        const fy=baseY+Math.floor(i/3)*8*camera.zoom;
-        drawSoldier(fx,fy,u.side,u.type,clamp(camera.zoom*.58,.38,.9));
-      }
-      const markerY=q.y-25-(idx%2)*17;
-      circle(baseX,markerY,8,u.side==="player"?"#176c92":"#973c3c",selected===u.id?"#ffe176":"#d7e8f2");
-      text(TYPES[u.type].short,baseX,markerY+3,"white",7);
-      if(u.side==="player") hit(baseX,markerY,12,"unit",u.id);
-    });
-    if(!playerVision(p,s)) {
-      const mem=Object.entries(S.memory).filter(([id,m])=>m.planet===p && m.sector===s);
-      if(mem.length) text(`? ${mem.length} · ход ${Math.max(...mem.map(([id,m])=>m.turn))}`,q.x,q.y+19,"#ffb4aa",10);
+    const q=point(SECTORS[s].x,SECTORS[s].y);
+    const battle=sim && sim.battles.find(b=>b.planet===p && b.sector===s);
+    if(battle && visibleToPlayer(p,s)){
+      drawBattle(battle,q);
+      continue;
     }
-  }
-  for(const b of bodies.filter(x=>x.planet===p)){
-    const q=worldPoint(SECTORS[b.sector].x,SECTORS[b.sector].y);
-    drawSoldier(q.x+b.dx*camera.zoom,q.y+b.dy*camera.zoom,b.side,b.type,clamp(camera.zoom*.5,.35,.8),true);
-  }
-  const now=performance.now();
-  effects=effects.filter(e=>now-e.born-e.delay<850);
-  for(const e of effects.filter(x=>x.planet===p)){
-    const age=now-e.born-e.delay;
-    if(age<0)continue;
-    const q=worldPoint(SECTORS[e.sector].x,SECTORS[e.sector].y);
-    const x=q.x+e.dx*camera.zoom,y=q.y+e.dy*camera.zoom;
-    const a=clamp(1-age/850,0,1);
-    ctx.globalAlpha=a;
-    line(x+(e.side==="player"?-25:25),y-8,x,y,e.side==="player"?"#73dfff":"#ff7777",2);
-    circle(x,y,2+age/250,"#ffe3a3");
-    ctx.globalAlpha=1;
+    const own=at(p,s,"player");
+    const enemy=visibleToPlayer(p,s)?at(p,s,"enemy"):[];
+    const all=[...own,...enemy];
+    all.forEach((d,i)=>{
+      const x=q.x+(i-(all.length-1)/2)*19*camera.zoom;
+      const y=q.y-21-(i%2)*15;
+      circle(x,y,9,d.side==="player"?"#176f92":"#973e3e",
+        selected===d.id?"#ffe174":"#d7ebf4");
+      text(TYPES[d.type].short,x,y+3,"#fff",7);
+      if(d.side==="player") region(x,y,12,"unit",d.id);
+
+      const soldiers=aliveSoldiers(d);
+      const high=quality==="high" || (quality==="auto" && fpsAverage<24);
+      const shown=Math.min(soldiers.length,high?5:3);
+      for(let j=0;j<shown;j++){
+        const soldier=soldiers[j];
+        drawSoldier(x+(j%3-1)*8*camera.zoom,q.y+5+Math.floor(j/3)*8,
+          d.side,d.type,soldier.commander,false,clamp(camera.zoom*.55,.35,.8));
+      }
+    });
   }
 }
-function frame(now) {
-  const dt=clamp(now-lastFrame,1,100);lastFrame=now;
-  frameAvg=frameAvg*.96+dt*.04;anim+=dt;
+function drawBattle(b,q){
+  const size=clamp(108*camera.zoom,70,190);
+  const left=q.x-size/2,top=q.y-size/2;
+  ctx.fillStyle="#18232a99";
+  ctx.fillRect(left,top,size,size);
+
+  for(const c of b.cover){
+    const x=left+c.x*size,y=top+c.y*size,r=c.r*size;
+    poly([[x-r,y-r*.5],[x-r*.5,y-r],[x+r*.7,y-r*.8],
+      [x+r,y+r*.5],[x-r*.7,y+r]],"#70776e","#b3b6a5");
+  }
+  for(const f of b.fighters){
+    const x=left+f.x*size,y=top+f.y*size;
+    drawSoldier(x,y,f.side,f.type,f.commander,!f.alive,
+      clamp(size/180,.38,.85));
+  }
+  for(const shot of b.shots){
+    line(left+shot.px*size,top+shot.py*size,
+      left+shot.x*size,top+shot.y*size,
+      shot.side==="player"?"#77ddff":"#ff7777",2);
+  }
+  for(const flash of b.flashes){
+    circle(left+flash.x*size,top+flash.y*size,
+      2+flash.life*12,flash.side==="impact"?"#ffe0a1":"#fff4c2");
+  }
+  if(!b.done) text("БОЙ",q.x,top-5,"#ffe689",10);
+}
+
+function frame(now){
+  const elapsed=clamp((now-lastTime)/1000,0,.1);
+  lastTime=now;
+  fpsAverage=fpsAverage*.96+(elapsed*1000)*.04;
+
+  // Фиксированный шаг помогает столкновениям снарядов работать стабильно.
+  if(sim && !sim.finished){
+    accumulator+=elapsed*playbackSpeed;
+    let steps=0;
+    while(accumulator>=1/30 && steps<12){
+      updateSimulation(1/30);
+      accumulator-=1/30;
+      steps++;
+    }
+    if(steps===12) accumulator=Math.min(accumulator,1/30);
+  }else accumulator=0;
+
   resize();
-  const {w,h}=dims();hitRegions=[];
-  if(S) {
-    if(S.view==="space") drawSpace(w,h);
-    else drawPlanet(w,h);
-  } else drawBackground(w,h);
+  const {w,h}=dimensions();
+  hits=[];
+  if(!game) drawStars(w,h);
+  else if(game.view==="space") drawSpace(w,h);
+  else drawPlanet(w,h);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-function handleTap(x,y) {
-  if(!S || S.finished) return;
-  const found=[...hitRegions].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<=h.r);
+function tap(x,y){
+  if(!game) return;
+  const found=[...hits].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<=h.r);
   if(!found) return;
-  const u=S.units.find(v=>v.id===selected && v.side==="player");
+  const running=!!(sim && !sim.finished);
+  const d=game.divisions.find(v=>v.id===selected && v.side==="player");
+
   if(found.kind==="unit"){
     selected=found.id;
-  } else if(found.kind==="planet"){
+  }else if(found.kind==="planet"){
     const p=found.id;
-    if(u && p!==u.planet && connected(u.planet,p,LINKS)){
-      setOrder(u,{kind:"travel",planet:p});
-    } else {
+    if(!running && d && p!==d.planet && linked(d.planet,p,SPACE_LINKS)){
+      setOrder(d,{kind:"travel",planet:p});
+    }else{
       inspected=p;
       const now=performance.now();
-      if(lastTap.id===p && now-lastTap.time<450){
-        S.view="planet";S.planet=p;selected=null;camera={x:0,y:0,zoom:1};
+      if(lastTap.id===p && now-lastTap.time<500){
+        game.view="planet";game.planet=p;selected=null;
+        camera={x:0,y:0,zoom:1};
       }
       lastTap={id:p,time:now};
     }
-  } else if(found.kind==="sector"){
+  }else if(found.kind==="sector"){
     const s=found.id;
-    if(u && u.planet===S.planet && connected(u.sector,s,SLINKS))
-      setOrder(u,{kind:"move",sector:s});
-    else {
-      const own=unitsAt(S.planet,s,"player");
+    if(!running && d && d.planet===game.planet && linked(d.sector,s,GROUND_LINKS)){
+      setOrder(d,{kind:"move",sector:s});
+    }else{
+      const own=at(game.planet,s,"player");
       if(own.length) selected=own[0].id;
     }
   }
@@ -1025,81 +1253,95 @@ function handleTap(x,y) {
 canvas.addEventListener("pointerdown",e=>{
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1) drag={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,moved:false};
-  if(pointers.size===2){
+  if(pointers.size===1)
+    gesture={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,moved:false};
+  else if(pointers.size===2){
     const a=[...pointers.values()];
-    drag={pinch:true,dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom:camera.zoom,moved:true};
+    gesture={pinch:true,moved:true,
+      dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom:camera.zoom};
   }
 });
 canvas.addEventListener("pointermove",e=>{
   if(!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2 && drag && drag.pinch){
+  if(pointers.size===2 && gesture && gesture.pinch){
     const a=[...pointers.values()];
     const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-    camera.zoom=clamp(drag.zoom*dist/Math.max(1,drag.dist),.65,2.2);
-  } else if(pointers.size===1 && drag && !drag.pinch){
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(Math.hypot(dx,dy)>7) drag.moved=true;
-    if(drag.moved){camera.x=drag.cx+dx;camera.y=drag.cy+dy;}
+    camera.zoom=clamp(gesture.zoom*dist/Math.max(1,gesture.dist),.65,2.4);
+  }else if(pointers.size===1 && gesture && !gesture.pinch){
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(Math.hypot(dx,dy)>7) gesture.moved=true;
+    if(gesture.moved){camera.x=gesture.cx+dx;camera.y=gesture.cy+dy;}
   }
 });
 canvas.addEventListener("pointerup",e=>{
-  const rect=canvas.getBoundingClientRect();
-  if(drag && !drag.moved && pointers.size===1) handleTap(e.clientX-rect.left,e.clientY-rect.top);
+  const r=canvas.getBoundingClientRect();
+  if(gesture && !gesture.moved && pointers.size===1)
+    tap(e.clientX-r.left,e.clientY-r.top);
   pointers.delete(e.pointerId);
-  if(!pointers.size) drag=null;
-  else drag={pinch:true,moved:true,dist:1,zoom:camera.zoom};
+  if(!pointers.size) gesture=null;
+  else gesture={pinch:true,moved:true,dist:1,zoom:camera.zoom};
 });
-canvas.addEventListener("pointercancel",e=>{pointers.delete(e.pointerId);drag=null;});
+canvas.addEventListener("pointercancel",e=>{
+  pointers.delete(e.pointerId);gesture=null;
+});
 canvas.addEventListener("wheel",e=>{
   e.preventDefault();
-  camera.zoom=clamp(camera.zoom*(e.deltaY>0?.9:1.1),.65,2.2);
+  camera.zoom=clamp(camera.zoom*(e.deltaY>0?.9:1.1),.65,2.4);
 },{passive:false});
-canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
-$("spaceBtn").onclick=()=>{if(S){S.view="space";selected=null;camera={x:0,y:0,zoom:1};renderUI();}};
-$("endBtn").onclick=resolveTurn;
-$("saveBtn").onclick=saveGame;
-$("menuBtn").onclick=()=>$("menu").classList.add("show");
-$("skipCrawl").onclick=hideCrawl;
-$("newBtn").onclick=()=>{
-  const ep=+$("episodeSelect").value;
+$("newGame").onclick=()=>{
   quality=$("quality").value;
-  initialize(ep,$("difficulty").value);
+  const ep=+$("episode").value;
+  startGame(ep,$("difficulty").value);
   $("menu").classList.remove("show");
   $("result").classList.remove("show");
-  showCrawl(ep);
+  showIntro(ep);
 };
-$("loadBtn").onclick=()=>{quality=$("quality").value;loadGame();};
-$("resultMenuBtn").onclick=()=>{$("result").classList.remove("show");$("menu").classList.add("show");};
-$("nextBtn").onclick=()=>{
-  const ep=S.episode+1,diff=S.difficulty;
+$("load").onclick=()=>{quality=$("quality").value;load();};
+$("save").onclick=save;
+$("end").onclick=startTurn;
+$("speed").onclick=()=>{
+  playbackSpeed=playbackSpeed===1?2:playbackSpeed===2?4:1;
+  renderUI();
+};
+$("space").onclick=()=>{
+  if(!game)return;
+  game.view="space";selected=null;camera={x:0,y:0,zoom:1};renderUI();
+};
+$("menuButton").onclick=()=>$("menu").classList.add("show");
+$("skip").onclick=hideIntro;
+$("resultMenu").onclick=()=>{
   $("result").classList.remove("show");
-  initialize(ep,diff);showCrawl(ep);
+  $("menu").classList.add("show");
+};
+$("next").onclick=()=>{
+  const ep=game.episode+1,difficulty=game.difficulty;
+  $("result").classList.remove("show");
+  startGame(ep,difficulty);showIntro(ep);
 };
 document.addEventListener("keydown",e=>{
-  if(e.target.matches("select,input,textarea"))return;
+  if(e.target.matches("select,input,textarea")) return;
   if(e.key==="Escape"){
-    if($("crawlOverlay").classList.contains("show")) hideCrawl();
-    else if(S && S.view==="planet"){$("spaceBtn").click();}
-    else if(S){selected=null;renderUI();}
+    if($("intro").classList.contains("show")) hideIntro();
+    else if(game && game.view==="planet") $("space").click();
+    else if(game){selected=null;renderUI();}
   }
-  if(e.code==="Space" && S && !$("menu").classList.contains("show") && !$("crawlOverlay").classList.contains("show")){
-    e.preventDefault();resolveTurn();
+  if(e.code==="Space" && game &&
+     !$("menu").classList.contains("show") &&
+     !$("intro").classList.contains("show")){
+    e.preventDefault();startTurn();
   }
-  if(e.key.toLowerCase()==="w")camera.y+=25;
-  if(e.key.toLowerCase()==="s")camera.y-=25;
-  if(e.key.toLowerCase()==="a")camera.x+=25;
-  if(e.key.toLowerCase()==="d")camera.x-=25;
+  if(e.key.toLowerCase()==="w") camera.y+=25;
+  if(e.key.toLowerCase()==="s") camera.y-=25;
+  if(e.key.toLowerCase()==="a") camera.x+=25;
+  if(e.key.toLowerCase()==="d") camera.x-=25;
 });
-
-EPISODES.forEach((e,i)=>{
-  const o=document.createElement("option");
-  o.value=i;o.textContent=`Эпизод ${i+1}: ${e.name}`;
-  $("episodeSelect").appendChild(o);
+EPISODES.forEach((ep,i)=>{
+  const option=document.createElement("option");
+  option.value=i;option.textContent=`Эпизод ${i+1}: ${ep.name}`;
+  $("episode").appendChild(option);
 });
-renderUI();
 })();
 </script>
 </body>
