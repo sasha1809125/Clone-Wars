@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060d19">
+<title>Линия фронта — Гражданская война</title>
+<style>
+:root{
+  --bg:#050b14; --panel:#0b192a; --panel2:#10263a; --edge:#294b65;
+  --blue:#64d8ff; --red:#ff6b7d; --gold:#ffd57e; --green:#6be6b4;
+  --text:#e4f1fc; --muted:#91aec3;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+button,select{min-height:42px;padding:10px 13px;border:1px solid #355a74;
+  border-radius:8px;background:#102b40;color:var(--text);font:inherit;
+  font-size:13px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--blue);background:#19435d}
+button:active:not(:disabled){transform:scale(.98)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{border-color:#58d7ff;background:#087da3;color:#fff;font-weight:700}
+button.danger{border-color:#a84a58;color:#ff9aa5}
+button.active{border-color:var(--gold);background:#3a301c;color:var(--gold)}
+button.small{min-height:36px;padding:7px 10px;font-size:12px}
+h1,h2,h3,p{margin:0}
+.hidden{display:none!important}
+.blue{color:var(--blue)}.red{color:var(--red)}.gold{color:var(--gold)}
+.green{color:var(--green)}.muted{color:var(--muted)}
+.mono{font-family:Consolas,monospace}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.eyebrow{color:var(--blue);font-size:10px;font-weight:700;letter-spacing:2px}
+
+#menu{min-height:100dvh;display:flex;justify-content:center;padding:36px 16px;
+  background:
+    radial-gradient(ellipse at 25% 15%,#153b58,transparent 55%),
+    radial-gradient(ellipse at 80% 70%,#221b35,transparent 45%),
+    repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 48px),
+    #050b14}
+.menuInner{width:min(1100px,100%)}
+.logo{margin:14px 0;font-size:clamp(38px,7vw,78px);font-weight:900;line-height:1;
+  text-shadow:0 0 35px #4bd4ff44}
+.subtitle{color:#aac3d5;font-size:15px;line-height:1.65}
+.menuButtons{margin:22px 0}
+.episodeHeading{display:flex;justify-content:space-between;gap:10px;
+  margin:26px 0 10px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1.5px}
+.missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mission{min-height:140px;padding:16px;background:#0a192aee;text-align:left}
+.mission strong{display:block;margin:8px 0;font-size:18px}
+.mission p{color:var(--muted);font-size:12px;line-height:1.5}
+.missionTop{display:flex;justify-content:space-between;gap:8px;font-size:10px}
+.version{margin-top:28px;color:#607c92;font-size:11px;letter-spacing:2px;text-align:center}
+
+#game{max-width:1900px;margin:auto;padding:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 15px;border:1px solid var(--edge);border-radius:9px 9px 0 0;background:var(--panel)}
+header h2{margin-top:5px;font-size:18px}
+#turn{color:var(--blue);font-size:20px;white-space:nowrap}
+#stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;
+  padding:11px 14px;border:1px solid var(--edge);border-top:0;background:#091421;font-size:12px}
+#stats b{margin-left:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;margin-top:10px}
+.left,.sidebar{min-width:0}
+.sidebar{display:flex;flex-direction:column;gap:9px}
+.panel{min-width:0;padding:13px;border:1px solid var(--edge);border-radius:8px;background:var(--panel)}
+.panel h3{margin-bottom:10px;color:#8eafc5;font-size:10px;letter-spacing:1.5px}
+.mapFrame{position:relative;overflow:hidden;border:1px solid var(--edge);
+  border-radius:9px;background:#030a13}
+.mapHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;padding:9px;background:#0c1c2d}
+#mapTitle{color:var(--blue);font-size:12px;font-weight:700}
+#map{display:block;width:100%;height:clamp(430px,68vh,900px);cursor:grab;
+  touch-action:none;user-select:none}
+#map:active{cursor:grabbing}
+.tools{position:absolute;z-index:3;top:68px;right:8px;display:flex;flex-direction:column;gap:5px}
+.tools button{width:42px;height:42px;padding:0;background:#0b2035ed;font-size:19px}
+#zoom{padding:5px;border-radius:5px;background:#071827dd;color:#9bcbe8;font-size:10px;text-align:center}
+#battleBar{position:absolute;z-index:4;right:8px;bottom:82px;left:8px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;
+  border:1px solid #456980;border-radius:8px;background:#061422ee}
+#battleText{flex:1;min-width:140px;color:var(--gold);font-size:12px}
+#progress{height:4px;background:#173248}
+#progressFill{width:0;height:100%;background:var(--blue)}
+#hint{min-height:45px;padding:11px 13px;background:#0d2639;color:var(--blue);font-size:12px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:9px 12px;
+  border-top:1px solid var(--edge);color:var(--muted);font-size:10px}
+#objective,#planetInfo,#unitInfo{font-size:13px;line-height:1.55}
+#objectiveProgress{margin-top:8px;color:var(--gold);font-size:12px}
+.title{margin-bottom:4px;font-size:17px;font-weight:700}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.buttons button{padding:9px 5px;font-size:11px}
+#localUnits,#roster{display:flex;flex-direction:column;gap:5px;overflow:auto}
+#localUnits{max-height:180px;margin-top:9px}
+#roster{max-height:270px}
+.unit{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px;text-align:left;font-size:12px}
+.unit.selected{border-color:var(--blue);background:#174963}
+.unit.heroUnit{border-left:3px solid var(--gold)}
+.bar{overflow:hidden;height:7px;margin:5px 0 9px;border-radius:8px;background:#1a3449}
+.bar div{height:100%;border-radius:inherit}
+.order{margin-top:9px;padding:9px;border-left:2px solid var(--blue);background:#102e43;font-size:12px}
+.turnPanel{position:sticky;z-index:5;bottom:6px;background:#0b192af5}
+#lock{margin-bottom:8px;color:var(--green);font-size:10px;text-align:center}
+#endTurn{width:100%;padding:14px;font-size:15px;font-weight:700}
+.logPanel{margin-top:10px}
+#log{height:150px;overflow:auto;font:12px/1.6 Consolas,monospace}
+.logLine{padding:4px;border-bottom:1px solid #ffffff0b}
+.logLine time{margin-right:8px;color:#64859b}
+.tag{display:inline-block;margin:3px 3px 0 0;padding:4px 7px;border-radius:5px;
+  background:#173247;color:#aacbe0;font-size:10px}
+
+#modal{position:fixed;z-index:50;inset:0;display:flex;align-items:center;
+  justify-content:center;padding:15px;background:#020710e8;backdrop-filter:blur(5px)}
+.dialog{width:min(100%,760px);max-height:90dvh;overflow:auto;padding:21px;
+  border:1px solid #476b85;border-radius:12px;background:#0c1d2e;box-shadow:0 30px 100px #000a}
+.dialog h2{margin:10px 0 15px}
+.dialog p{margin-bottom:12px;color:#aac6d9;font-size:13px;line-height:1.6}
+.dialogActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.dialogActions button{flex:1;min-width:100px}
+.shop,.hqGrid{display:grid;gap:7px}
+.hqGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shop button{display:flex;justify-content:space-between;gap:8px;text-align:left}
+.shop small{display:block;margin-top:4px;color:var(--muted)}
+.hqResources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 17px}
+.hqResources div,.hqCard{padding:11px;border:1px solid #31536b;border-radius:8px;background:#10283a}
+.hqResources small,.hqResources strong{display:block}
+.hqResources small{color:var(--muted);font-size:10px}
+.hqResources strong{margin-top:4px;font-size:17px}
+.hqCard p{margin:7px 0;font-size:12px}
+.hqHeading{margin:17px 0 8px;color:#94b5c9;font-size:11px;letter-spacing:1px}
+
+#crawlScreen{position:fixed;z-index:100;inset:0;overflow:hidden;background:#000;color:#ffe81f}
+#crawlStars{position:absolute;inset:0;width:100%;height:100%}
+#crawlIntro,#crawlLogo{position:absolute;z-index:2;top:42%;left:50%;width:90%;
+  transform:translate(-50%,-50%);text-align:center;opacity:0}
+#crawlIntro{color:#63d9ed;font-size:clamp(20px,4vw,34px);animation:introFade 5s ease forwards}
+#crawlLogo{color:#ffe81f;font-size:clamp(44px,11vw,130px);font-weight:900;
+  letter-spacing:-3px;line-height:.85;animation:logoFade 7s ease forwards}
+@keyframes introFade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes logoFade{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+#crawlViewport{position:absolute;inset:15% 8% 0;overflow:hidden;perspective:340px;
+  perspective-origin:50% 0}
+#crawlText{position:absolute;top:100%;left:10%;width:80%;transform-origin:50% 100%;
+  font-size:clamp(20px,3.8vw,40px);font-weight:700;line-height:1.5;text-align:justify;
+  opacity:0;animation:crawlMove 30s linear forwards}
+@keyframes crawlMove{0%{top:100%;opacity:1;transform:rotateX(20deg)}
+  95%{opacity:1}100%{top:-160%;opacity:0;transform:rotateX(20deg)}}
+#crawlText h2,#crawlText h3{margin:0 0 1em;text-align:center}
+#crawlText p{margin:0 0 1.2em}
+#crawlFade{position:absolute;z-index:3;top:0;right:0;left:0;height:35%;
+  pointer-events:none;background:linear-gradient(#000,#000b 40%,transparent)}
+#skipCrawl{position:absolute;z-index:4;right:15px;bottom:15px;color:#ffe81f}
+
+#mapFrame:fullscreen{display:flex;flex-direction:column;border-radius:0}
+#mapFrame:fullscreen #map{flex:1;min-height:0;height:auto}
+
+@media (max-width:950px){.layout{grid-template-columns:minmax(0,1fr) 285px}}
+@media (max-width:760px){
+  #game{padding:5px}
+  header{padding:9px}
+  header h2{font-size:15px}
+  #turn{font-size:16px}
+  .layout{display:flex;flex-direction:column;gap:7px}
+  #map{height:clamp(340px,56dvh,620px)}
+  .tools{top:65px;right:6px}
+  .tools button{width:38px;height:38px}
+  .missions{grid-template-columns:1fr}
+  .buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #localUnits,#roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .unit{padding:8px 6px;font-size:11px}
+  .panel{padding:11px}
+  #battleBar{bottom:90px}
+}
+@media (max-width:500px){
+  .hqGrid{grid-template-columns:1fr}
+  .hqResources strong{font-size:14px}
+  .dialog{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<section id="menu">
+  <div class="menuInner">
+    <div class="eyebrow">ВОЙНЫ ЛЕГИОНОВ / СТРАТЕГИЧЕСКИЙ СИМУЛЯТОР</div>
+    <div class="logo">ЛИНИЯ <span class="blue">ФРОНТА</span></div>
+    <p class="subtitle">ГРАЖДАНСКАЯ ВОЙНА В РЕСПУБЛИКЕ<br>
+      Управляйте армией, флотом и исследованиями штаба.</p>
+
+    <div class="row menuButtons">
+      <button id="continueBtn" class="primary">▶ Продолжить</button>
+      <button id="headquartersBtn">🏛 Штаб кампании</button>
+      <button id="helpMenuBtn">Как играть</button>
+      <select id="difficulty" aria-label="Сложность">
+        <option value="0">🟢 Курсант</option>
+        <option value="1" selected>🔵 Командир</option>
+        <option value="2">🟠 Генерал</option>
+      </select>
+      <button id="menuSound">Звук: выкл.</button>
+    </div>
+
+    <div id="campaign"></div>
+    <div class="version">FRONTLINE // CIVIL WAR // V2.1</div>
+  </div>
+</section>
+
+<main id="game" class="hidden">
+  <header>
+    <div>
+      <div class="eyebrow">РЕСПУБЛИКА / ШТАБ КОМАНДОВАНИЯ</div>
+      <h2 id="missionName"></h2>
+    </div>
+    <div class="row">
+      <span id="turn" class="mono"></span>
+      <button id="soundBtn" class="small" aria-label="Звук">🔇</button>
+      <button id="helpGameBtn" class="small" aria-label="Помощь">?</button>
+      <button id="menuBtn" class="small" aria-label="Главное меню">☰</button>
+    </div>
+  </header>
+
+  <div id="stats"></div>
+
+  <div class="layout">
+    <div class="left">
+      <section class="mapFrame" id="mapFrame">
+        <div class="mapHeader">
+          <span id="mapTitle">КАРТА СЕКТОРА</span>
+          <div class="row">
+            <button id="viewBtn" class="small">🌍 Поверхность</button>
+            <button id="fullscreenBtn" class="small" aria-label="Полный экран">⛶</button>
+          </div>
+        </div>
+
+        <canvas id="map" aria-label="Карта сектора"></canvas>
+
+        <div class="tools">
+          <button id="zoomInBtn" aria-label="Приблизить">+</button>
+          <button id="zoomOutBtn" aria-label="Отдалить">−</button>
+          <button id="resetCamBtn" aria-label="Сбросить камеру">⌂</button>
+          <button id="focusBtn" aria-label="Найти соединение">◎</button>
+          <div id="zoom">100%</div>
+        </div>
+
+        <div id="battleBar" class="hidden">
+          <span id="battleText"></span>
+          <button id="speedBtn" class="small">×1</button>
+          <button id="autoBtn" class="small">Авто</button>
+          <button id="skipBattleBtn" class="small">Пропустить</button>
+        </div>
+
+        <div id="progress"><div id="progressFill"></div></div>
+
+        <div id="hint" aria-live="polite">Выберите планету или соединение.</div>
+
+        <div class="legend">
+          <span class="blue">■ Республика</span>
+          <span class="red">■ Противник</span>
+          <span class="gold">★ Цель</span>
+          <span>◆ Герой</span>
+          <span>◌ Патруль</span>
+          <span>✦ Варп</span>
+        </div>
+      </section>
+
+      <section class="panel logPanel">
+        <h3>ЖУРНАЛ БОЕВЫХ ДЕЙСТВИЙ</h3>
+        <div id="log"></div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      <section class="panel">
+        <h3>ЗАДАЧА ОПЕРАЦИИ</h3>
+        <div id="objective"></div>
+        <div id="objectiveProgress"></div>
+      </section>
+
+      <section class="panel">
+        <h3>ВЫБРАННАЯ ПЛАНЕТА</h3>
+        <div id="planetInfo"></div>
+        <div id="localUnits"></div>
+
+        <div class="buttons">
+          <button id="surfaceBtn">🌍 Осмотреть</button>
+          <button id="buildBtn">⚒ Строить</button>
+          <button id="recruitBtn">＋ Войска</button>
+          <button id="shipBtn">✦ Верфь</button>
+          <button id="scanBtn">⌖ Разведка</button>
+          <button id="replayBtn">▶ Повтор</button>
+          <button id="deathStarBtn" class="danger">◉ Выстрел станции</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>ПРИКАЗЫ СОЕДИНЕНИЮ</h3>
+        <div id="unitInfo"></div>
+
+        <div class="buttons">
+          <button id="moveBtn">➜ Двигаться</button>
+          <button id="defendBtn">⬡ Оборона</button>
+          <button id="supportBtn">☄ Поддержка</button>
+          <button id="evacBtn">↩ Эвакуация</button>
+          <button id="patrolBtn">◌ Патруль</button>
+          <button id="warpBtn">✦ Варп-прыжок</button>
+          <button id="stopBtn">⏸ Стоп в космосе</button>
+          <button id="findBtn">◎ Найти</button>
+          <button id="cancelBtn" class="danger">× Отмена</button>
+        </div>
+      </section>
+
+      <section class="panel turnPanel">
+        <div id="lock">● Приказы противника зафиксированы</div>
+        <button id="endTurn" class="primary">ЗАВЕРШИТЬ ХОД ▶</button>
+      </section>
+
+      <section class="panel">
+        <h3>ВСЕ СОЕДИНЕНИЯ</h3>
+        <div id="roster"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <div class="eyebrow">КОМАНДНЫЙ ЦЕНТР</div>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div id="modalActions" class="dialogActions"></div>
+  </div>
+</div>
+
+<section id="crawlScreen" class="hidden" aria-label="Вступление эпизода">
+  <canvas id="crawlStars"></canvas>
+  <div id="crawlIntro">Давным-давно, в далёкой-далёкой галактике...</div>
+  <div id="crawlLogo">ЗВЁЗДНЫЕ<br>ВОЙНЫ</div>
+  <div id="crawlViewport"><div id="crawlText"></div></div>
+  <div id="crawlFade"></div>
+  <button id="skipCrawl">Пропустить заставку ▶</button>
+</section>
+
+<script src="graphics.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
