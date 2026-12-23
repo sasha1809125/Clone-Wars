@@ -2,352 +2,1030 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060d19">
-<title>Линия фронта — Гражданская война</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ЗВЁЗДНЫЕ ВОЙНЫ: ВОЙНЫ КЛОНОВ</title>
 <style>
-:root{
-  --bg:#050b14; --panel:#0b192a; --panel2:#10263a; --edge:#294b65;
-  --blue:#64d8ff; --red:#ff6b7d; --gold:#ffd57e; --green:#6be6b4;
-  --text:#e4f1fc; --muted:#91aec3;
-}
-*{box-sizing:border-box}
-html{color-scheme:dark}
-body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);
-  font-family:"Segoe UI",Arial,sans-serif;overflow-x:hidden}
-button,select{min-height:42px;padding:10px 13px;border:1px solid #355a74;
-  border-radius:8px;background:#102b40;color:var(--text);font:inherit;
-  font-size:13px;cursor:pointer;touch-action:manipulation}
-button:hover:not(:disabled){border-color:var(--blue);background:#19435d}
-button:active:not(:disabled){transform:scale(.98)}
-button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.primary{border-color:#58d7ff;background:#087da3;color:#fff;font-weight:700}
-button.danger{border-color:#a84a58;color:#ff9aa5}
-button.active{border-color:var(--gold);background:#3a301c;color:var(--gold)}
-button.small{min-height:36px;padding:7px 10px;font-size:12px}
-h1,h2,h3,p{margin:0}
-.hidden{display:none!important}
-.blue{color:var(--blue)}.red{color:var(--red)}.gold{color:var(--gold)}
-.green{color:var(--green)}.muted{color:var(--muted)}
-.mono{font-family:Consolas,monospace}
-.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.eyebrow{color:var(--blue);font-size:10px;font-weight:700;letter-spacing:2px}
-
-#menu{min-height:100dvh;display:flex;justify-content:center;padding:36px 16px;
-  background:
-    radial-gradient(ellipse at 25% 15%,#153b58,transparent 55%),
-    radial-gradient(ellipse at 80% 70%,#221b35,transparent 45%),
-    repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 48px),
-    #050b14}
-.menuInner{width:min(1100px,100%)}
-.logo{margin:14px 0;font-size:clamp(38px,7vw,78px);font-weight:900;line-height:1;
-  text-shadow:0 0 35px #4bd4ff44}
-.subtitle{color:#aac3d5;font-size:15px;line-height:1.65}
-.menuButtons{margin:22px 0}
-.episodeHeading{display:flex;justify-content:space-between;gap:10px;
-  margin:26px 0 10px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1.5px}
-.missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mission{min-height:140px;padding:16px;background:#0a192aee;text-align:left}
-.mission strong{display:block;margin:8px 0;font-size:18px}
-.mission p{color:var(--muted);font-size:12px;line-height:1.5}
-.missionTop{display:flex;justify-content:space-between;gap:8px;font-size:10px}
-.version{margin-top:28px;color:#607c92;font-size:11px;letter-spacing:2px;text-align:center}
-
-#game{max-width:1900px;margin:auto;padding:10px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 15px;border:1px solid var(--edge);border-radius:9px 9px 0 0;background:var(--panel)}
-header h2{margin-top:5px;font-size:18px}
-#turn{color:var(--blue);font-size:20px;white-space:nowrap}
-#stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;
-  padding:11px 14px;border:1px solid var(--edge);border-top:0;background:#091421;font-size:12px}
-#stats b{margin-left:4px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;margin-top:10px}
-.left,.sidebar{min-width:0}
-.sidebar{display:flex;flex-direction:column;gap:9px}
-.panel{min-width:0;padding:13px;border:1px solid var(--edge);border-radius:8px;background:var(--panel)}
-.panel h3{margin-bottom:10px;color:#8eafc5;font-size:10px;letter-spacing:1.5px}
-.mapFrame{position:relative;overflow:hidden;border:1px solid var(--edge);
-  border-radius:9px;background:#030a13}
-.mapHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  gap:8px;padding:9px;background:#0c1c2d}
-#mapTitle{color:var(--blue);font-size:12px;font-weight:700}
-#map{display:block;width:100%;height:clamp(430px,68vh,900px);cursor:grab;
-  touch-action:none;user-select:none}
-#map:active{cursor:grabbing}
-.tools{position:absolute;z-index:3;top:68px;right:8px;display:flex;flex-direction:column;gap:5px}
-.tools button{width:42px;height:42px;padding:0;background:#0b2035ed;font-size:19px}
-#zoom{padding:5px;border-radius:5px;background:#071827dd;color:#9bcbe8;font-size:10px;text-align:center}
-#battleBar{position:absolute;z-index:4;right:8px;bottom:82px;left:8px;
-  display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;
-  border:1px solid #456980;border-radius:8px;background:#061422ee}
-#battleText{flex:1;min-width:140px;color:var(--gold);font-size:12px}
-#progress{height:4px;background:#173248}
-#progressFill{width:0;height:100%;background:var(--blue)}
-#hint{min-height:45px;padding:11px 13px;background:#0d2639;color:var(--blue);font-size:12px;line-height:1.5}
-.legend{display:flex;flex-wrap:wrap;gap:10px;padding:9px 12px;
-  border-top:1px solid var(--edge);color:var(--muted);font-size:10px}
-#objective,#planetInfo,#unitInfo{font-size:13px;line-height:1.55}
-#objectiveProgress{margin-top:8px;color:var(--gold);font-size:12px}
-.title{margin-bottom:4px;font-size:17px;font-weight:700}
-.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
-.buttons button{padding:9px 5px;font-size:11px}
-#localUnits,#roster{display:flex;flex-direction:column;gap:5px;overflow:auto}
-#localUnits{max-height:180px;margin-top:9px}
-#roster{max-height:270px}
-.unit{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:9px;text-align:left;font-size:12px}
-.unit.selected{border-color:var(--blue);background:#174963}
-.unit.heroUnit{border-left:3px solid var(--gold)}
-.bar{overflow:hidden;height:7px;margin:5px 0 9px;border-radius:8px;background:#1a3449}
-.bar div{height:100%;border-radius:inherit}
-.order{margin-top:9px;padding:9px;border-left:2px solid var(--blue);background:#102e43;font-size:12px}
-.turnPanel{position:sticky;z-index:5;bottom:6px;background:#0b192af5}
-#lock{margin-bottom:8px;color:var(--green);font-size:10px;text-align:center}
-#endTurn{width:100%;padding:14px;font-size:15px;font-weight:700}
-.logPanel{margin-top:10px}
-#log{height:150px;overflow:auto;font:12px/1.6 Consolas,monospace}
-.logLine{padding:4px;border-bottom:1px solid #ffffff0b}
-.logLine time{margin-right:8px;color:#64859b}
-.tag{display:inline-block;margin:3px 3px 0 0;padding:4px 7px;border-radius:5px;
-  background:#173247;color:#aacbe0;font-size:10px}
-
-#modal{position:fixed;z-index:50;inset:0;display:flex;align-items:center;
-  justify-content:center;padding:15px;background:#020710e8;backdrop-filter:blur(5px)}
-.dialog{width:min(100%,760px);max-height:90dvh;overflow:auto;padding:21px;
-  border:1px solid #476b85;border-radius:12px;background:#0c1d2e;box-shadow:0 30px 100px #000a}
-.dialog h2{margin:10px 0 15px}
-.dialog p{margin-bottom:12px;color:#aac6d9;font-size:13px;line-height:1.6}
-.dialogActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
-.dialogActions button{flex:1;min-width:100px}
-.shop,.hqGrid{display:grid;gap:7px}
-.hqGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.shop button{display:flex;justify-content:space-between;gap:8px;text-align:left}
-.shop small{display:block;margin-top:4px;color:var(--muted)}
-.hqResources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 17px}
-.hqResources div,.hqCard{padding:11px;border:1px solid #31536b;border-radius:8px;background:#10283a}
-.hqResources small,.hqResources strong{display:block}
-.hqResources small{color:var(--muted);font-size:10px}
-.hqResources strong{margin-top:4px;font-size:17px}
-.hqCard p{margin:7px 0;font-size:12px}
-.hqHeading{margin:17px 0 8px;color:#94b5c9;font-size:11px;letter-spacing:1px}
-
-#crawlScreen{position:fixed;z-index:100;inset:0;overflow:hidden;background:#000;color:#ffe81f}
-#crawlStars{position:absolute;inset:0;width:100%;height:100%}
-#crawlIntro,#crawlLogo{position:absolute;z-index:2;top:42%;left:50%;width:90%;
-  transform:translate(-50%,-50%);text-align:center;opacity:0}
-#crawlIntro{color:#63d9ed;font-size:clamp(20px,4vw,34px);animation:introFade 5s ease forwards}
-#crawlLogo{color:#ffe81f;font-size:clamp(44px,11vw,130px);font-weight:900;
-  letter-spacing:-3px;line-height:.85;animation:logoFade 7s ease forwards}
-@keyframes introFade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
-@keyframes logoFade{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
-  15%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
-#crawlViewport{position:absolute;inset:15% 8% 0;overflow:hidden;perspective:340px;
-  perspective-origin:50% 0}
-#crawlText{position:absolute;top:100%;left:10%;width:80%;transform-origin:50% 100%;
-  font-size:clamp(20px,3.8vw,40px);font-weight:700;line-height:1.5;text-align:justify;
-  opacity:0;animation:crawlMove 30s linear forwards}
-@keyframes crawlMove{0%{top:100%;opacity:1;transform:rotateX(20deg)}
-  95%{opacity:1}100%{top:-160%;opacity:0;transform:rotateX(20deg)}}
-#crawlText h2,#crawlText h3{margin:0 0 1em;text-align:center}
-#crawlText p{margin:0 0 1.2em}
-#crawlFade{position:absolute;z-index:3;top:0;right:0;left:0;height:35%;
-  pointer-events:none;background:linear-gradient(#000,#000b 40%,transparent)}
-#skipCrawl{position:absolute;z-index:4;right:15px;bottom:15px;color:#ffe81f}
-
-#mapFrame:fullscreen{display:flex;flex-direction:column;border-radius:0}
-#mapFrame:fullscreen #map{flex:1;min-height:0;height:auto}
-
-@media (max-width:950px){.layout{grid-template-columns:minmax(0,1fr) 285px}}
-@media (max-width:760px){
-  #game{padding:5px}
-  header{padding:9px}
-  header h2{font-size:15px}
-  #turn{font-size:16px}
-  .layout{display:flex;flex-direction:column;gap:7px}
-  #map{height:clamp(340px,56dvh,620px)}
-  .tools{top:65px;right:6px}
-  .tools button{width:38px;height:38px}
-  .missions{grid-template-columns:1fr}
-  .buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #localUnits,#roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .unit{padding:8px 6px;font-size:11px}
-  .panel{padding:11px}
-  #battleBar{bottom:90px}
-}
-@media (max-width:500px){
-  .hqGrid{grid-template-columns:1fr}
-  .hqResources strong{font-size:14px}
-  .dialog{padding:16px}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}
+:root{--bg:#03060d;--card:rgba(10,20,38,.88);--line:#22406b;--txt:#cfe0ff;--dim:#7d93b8;--acc:#ffd24a;--ok:#5fe08a;--bad:#ff5a5a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font:14px/1.35 "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+button{font:inherit;color:var(--txt);background:linear-gradient(#17305a,#0c1a33);border:1px solid #2d5790;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;transition:.15s;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--acc);color:#fff}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.primary{background:linear-gradient(#6b5714,#332909);border-color:#b08f22;color:var(--acc);font-weight:600}
+button.bad{border-color:#7a2a2a;color:#ffb3b3}
+button.big{width:100%;min-height:48px;font-size:16px;margin-top:8px}
+button.small{min-height:30px;padding:4px 9px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.card h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.muted{color:var(--dim)}
+.good{color:var(--ok)}
+.bad-t{color:var(--bad)}
+.bar{height:5px;background:#0d1a30;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3a8f5a,#7fe39a)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #15294a}
+.row:last-child{border:0}
+/* МЕНЮ */
+#menu{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#0d1f3d 0%,#03060d 70%)}
+#menuBg{position:absolute;inset:0;width:100%;height:100%}
+.menu-box{position:relative;text-align:center;display:flex;flex-direction:column;gap:12px;width:min(420px,88vw)}
+.logo{margin-bottom:22px}
+.logo span{display:block;font-size:13px;letter-spacing:.5em;color:var(--dim)}
+.logo b{display:block;font-size:clamp(28px,7vw,46px);color:var(--acc);text-shadow:0 0 18px rgba(255,210,74,.5),0 0 40px rgba(255,210,74,.2);font-weight:800;letter-spacing:.06em;line-height:1.1;margin-top:6px}
+.menu-box button{width:100%;min-height:48px;font-size:16px}
+.hint{color:var(--dim);font-size:12px;margin-top:8px}
+/* ИГРА */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:rgba(5,10,20,.92);border-bottom:1px solid var(--line)}
+.res{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.res span{white-space:nowrap}
+.res b{color:#fff}
+.top-btns{display:flex;gap:8px}
+.layout{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+.mapwrap{position:relative;min-height:0;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#tip{position:absolute;pointer-events:none;background:rgba(5,10,20,.92);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:12px;display:none;white-space:nowrap}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(5,10,20,.92);border:1px solid var(--acc);color:var(--acc);padding:6px 16px;border-radius:20px;display:none;font-weight:600;white-space:nowrap}
+.side{overflow-y:auto;padding:10px;min-height:0;border-left:1px solid var(--line);background:rgba(3,6,13,.6)}
+.u{cursor:pointer;padding:6px;border-radius:8px}
+.u:hover,.u.on{background:rgba(255,210,74,.08)}
+.chk{display:flex;gap:6px;align-items:center;margin:8px 0;color:var(--dim)}
+.log{max-height:280px;overflow-y:auto;font-size:12.5px}
+.log div{padding:3px 0;border-bottom:1px solid #132744}
+.log .t{color:var(--dim);margin-right:6px}
+.log .b{color:#ffb3a0}
+.log .g{color:var(--ok)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal .card{width:min(440px,90vw);text-align:center;padding:20px}
+.page{padding:18px;overflow:auto;flex:1;max-width:900px;width:100%;margin:0 auto}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr;grid-template-rows:52vh 1fr}
+  .side{border-left:0;border-top:1px solid var(--line)}
+  .res{gap:8px;font-size:13px}
+  #banner{font-size:12px}
 }
 </style>
 </head>
 <body>
 
-<section id="menu">
-  <div class="menuInner">
-    <div class="eyebrow">ВОЙНЫ ЛЕГИОНОВ / СТРАТЕГИЧЕСКИЙ СИМУЛЯТОР</div>
-    <div class="logo">ЛИНИЯ <span class="blue">ФРОНТА</span></div>
-    <p class="subtitle">ГРАЖДАНСКАЯ ВОЙНА В РЕСПУБЛИКЕ<br>
-      Управляйте армией, флотом и исследованиями штаба.</p>
-
-    <div class="row menuButtons">
-      <button id="continueBtn" class="primary">▶ Продолжить</button>
-      <button id="headquartersBtn">🏛 Штаб кампании</button>
-      <button id="helpMenuBtn">Как играть</button>
-      <select id="difficulty" aria-label="Сложность">
-        <option value="0">🟢 Курсант</option>
-        <option value="1" selected>🔵 Командир</option>
-        <option value="2">🟠 Генерал</option>
-      </select>
-      <button id="menuSound">Звук: выкл.</button>
-    </div>
-
-    <div id="campaign"></div>
-    <div class="version">FRONTLINE // CIVIL WAR // V2.1</div>
+<section id="menu" class="screen active">
+  <canvas id="menuBg"></canvas>
+  <div class="menu-box">
+    <div class="logo"><span>ЗВЁЗДНЫЕ ВОЙНЫ</span><b>ВОЙНЫ КЛОНОВ</b></div>
+    <button id="btnContinue" class="primary">Продолжить</button>
+    <button id="btnNew">Новая кампания</button>
+    <button id="btnHQ">Штаб Республики</button>
+    <button id="btnSettings">Настройки</button>
+    <p class="hint">Прогресс сохраняется в браузере автоматически и не сбрасывается при перезапуске.</p>
   </div>
 </section>
 
-<main id="game" class="hidden">
-  <header>
-    <div>
-      <div class="eyebrow">РЕСПУБЛИКА / ШТАБ КОМАНДОВАНИЯ</div>
-      <h2 id="missionName"></h2>
+<section id="game" class="screen">
+  <header class="top">
+    <div class="res">
+      <span>Ход <b id="rTurn">1</b></span>
+      <span>💰 <b id="rCr">0</b></span>
+      <span>⛏ <b id="rOre">0</b></span>
+      <span>💎 <b id="rCry">0</b></span>
+      <span>⚡ <b id="rFuel">0</b></span>
     </div>
-    <div class="row">
-      <span id="turn" class="mono"></span>
-      <button id="soundBtn" class="small" aria-label="Звук">🔇</button>
-      <button id="helpGameBtn" class="small" aria-label="Помощь">?</button>
-      <button id="menuBtn" class="small" aria-label="Главное меню">☰</button>
+    <div class="top-btns">
+      <button id="btnToHQ" class="small">Штаб</button>
+      <button id="btnToMenu" class="small">Меню</button>
     </div>
   </header>
-
-  <div id="stats"></div>
-
-  <div class="layout">
-    <div class="left">
-      <section class="mapFrame" id="mapFrame">
-        <div class="mapHeader">
-          <span id="mapTitle">КАРТА СЕКТОРА</span>
-          <div class="row">
-            <button id="viewBtn" class="small">🌍 Поверхность</button>
-            <button id="fullscreenBtn" class="small" aria-label="Полный экран">⛶</button>
-          </div>
-        </div>
-
-        <canvas id="map" aria-label="Карта сектора"></canvas>
-
-        <div class="tools">
-          <button id="zoomInBtn" aria-label="Приблизить">+</button>
-          <button id="zoomOutBtn" aria-label="Отдалить">−</button>
-          <button id="resetCamBtn" aria-label="Сбросить камеру">⌂</button>
-          <button id="focusBtn" aria-label="Найти соединение">◎</button>
-          <div id="zoom">100%</div>
-        </div>
-
-        <div id="battleBar" class="hidden">
-          <span id="battleText"></span>
-          <button id="speedBtn" class="small">×1</button>
-          <button id="autoBtn" class="small">Авто</button>
-          <button id="skipBattleBtn" class="small">Пропустить</button>
-        </div>
-
-        <div id="progress"><div id="progressFill"></div></div>
-
-        <div id="hint" aria-live="polite">Выберите планету или соединение.</div>
-
-        <div class="legend">
-          <span class="blue">■ Республика</span>
-          <span class="red">■ Противник</span>
-          <span class="gold">★ Цель</span>
-          <span>◆ Герой</span>
-          <span>◌ Патруль</span>
-          <span>✦ Варп</span>
-        </div>
-      </section>
-
-      <section class="panel logPanel">
-        <h3>ЖУРНАЛ БОЕВЫХ ДЕЙСТВИЙ</h3>
-        <div id="log"></div>
-      </section>
+  <main class="layout">
+    <div class="mapwrap">
+      <canvas id="map"></canvas>
+      <div id="tip"></div>
+      <div id="banner"></div>
     </div>
-
-    <aside class="sidebar">
-      <section class="panel">
-        <h3>ЗАДАЧА ОПЕРАЦИИ</h3>
-        <div id="objective"></div>
-        <div id="objectiveProgress"></div>
-      </section>
-
-      <section class="panel">
-        <h3>ВЫБРАННАЯ ПЛАНЕТА</h3>
-        <div id="planetInfo"></div>
-        <div id="localUnits"></div>
-
-        <div class="buttons">
-          <button id="surfaceBtn">🌍 Осмотреть</button>
-          <button id="buildBtn">⚒ Строить</button>
-          <button id="recruitBtn">＋ Войска</button>
-          <button id="shipBtn">✦ Верфь</button>
-          <button id="scanBtn">⌖ Разведка</button>
-          <button id="replayBtn">▶ Повтор</button>
-          <button id="deathStarBtn" class="danger">◉ Выстрел станции</button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h3>ПРИКАЗЫ СОЕДИНЕНИЮ</h3>
-        <div id="unitInfo"></div>
-
-        <div class="buttons">
-          <button id="moveBtn">➜ Двигаться</button>
-          <button id="defendBtn">⬡ Оборона</button>
-          <button id="supportBtn">☄ Поддержка</button>
-          <button id="evacBtn">↩ Эвакуация</button>
-          <button id="patrolBtn">◌ Патруль</button>
-          <button id="warpBtn">✦ Варп-прыжок</button>
-          <button id="stopBtn">⏸ Стоп в космосе</button>
-          <button id="findBtn">◎ Найти</button>
-          <button id="cancelBtn" class="danger">× Отмена</button>
-        </div>
-      </section>
-
-      <section class="panel turnPanel">
-        <div id="lock">● Приказы противника зафиксированы</div>
-        <button id="endTurn" class="primary">ЗАВЕРШИТЬ ХОД ▶</button>
-      </section>
-
-      <section class="panel">
-        <h3>ВСЕ СОЕДИНЕНИЯ</h3>
-        <div id="roster"></div>
-      </section>
+    <aside class="side">
+      <div class="card" id="infoCard"></div>
+      <div class="card"><h3>Закупка дивизий</h3><div id="buyList"></div></div>
+      <div class="card"><h3>Мои дивизии</h3><div id="unitList"></div></div>
+      <div class="card">
+        <h3>Приказы на ход</h3>
+        <div id="orderList"></div>
+        <label class="chk"><input type="checkbox" id="warpChk"> Варп-прыжок (тратит топливо)</label>
+        <button id="btnEnd" class="primary big">Завершить ход ▶</button>
+      </div>
+      <div class="card"><h3>Журнал</h3><div class="log" id="logList"></div></div>
     </aside>
-  </div>
-</main>
-
-<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="dialog">
-    <div class="eyebrow">КОМАНДНЫЙ ЦЕНТР</div>
-    <h2 id="modalTitle"></h2>
-    <div id="modalBody"></div>
-    <div id="modalActions" class="dialogActions"></div>
-  </div>
-</div>
-
-<section id="crawlScreen" class="hidden" aria-label="Вступление эпизода">
-  <canvas id="crawlStars"></canvas>
-  <div id="crawlIntro">Давным-давно, в далёкой-далёкой галактике...</div>
-  <div id="crawlLogo">ЗВЁЗДНЫЕ<br>ВОЙНЫ</div>
-  <div id="crawlViewport"><div id="crawlText"></div></div>
-  <div id="crawlFade"></div>
-  <button id="skipCrawl">Пропустить заставку ▶</button>
+  </main>
 </section>
 
-<script src="graphics.js"></script>
-<script src="game.js"></script>
+<section id="hq" class="screen">
+  <header class="top"><b>ШТАБ РЕСПУБЛИКИ</b><button id="btnHQBack" class="small">← Назад</button></header>
+  <div class="page">
+    <div class="card"><h3>Статус</h3><div id="hqStatus"></div></div>
+    <div class="card">
+      <h3>Разделы</h3>
+      <p class="muted">Чертежи, исследования, заводы, госпиталь и столица появятся в Этапе 3.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button disabled>Чертежи</button><button disabled>Исследования</button>
+        <button disabled>Заводы</button><button disabled>Госпиталь</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="screen">
+  <header class="top"><b>НАСТРОЙКИ</b><button id="btnSetBack" class="small">← Назад</button></header>
+  <div class="page">
+    <div class="card">
+      <h3>Качество графики</h3>
+      <div style="display:flex;gap:8px"><button data-q="low">Низкое</button><button data-q="high">Высокое</button></div>
+      <p class="muted" id="qNow" style="margin-top:8px"></p>
+    </div>
+    <div class="card"><h3>Сохранение</h3><button id="btnWipe" class="bad">Удалить сохранение</button></div>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, SAVE_KEY='swcw_save_v1', Q_KEY='swcw_quality', MAX_UNITS=24, DMG_K=2.2;
+const OWN={R:'#4aa3ff',C:'#ff6a3d',N:'#9aa7bd'};
+
+/* ---------- ДАННЫЕ ---------- */
+const UNITS={
+  clone:{name:'Клон-пехота',side:'R',kind:'ground',cost:300,atk:10,hp:100,armor:1,speed:0.10,desc:'Базовая пехота'},
+  sniper:{name:'Клон-снайперы',side:'R',kind:'ground',cost:450,atk:15,hp:70,armor:0.7,speed:0.10,desc:'Урон выше, броня слабее'},
+  arc:{name:'ARC-тройки',side:'R',kind:'ground',cost:700,atk:18,hp:170,armor:1.6,speed:0.08,desc:'Тяжёлая броня'},
+  fighter:{name:'Звёздные истребители',side:'R',kind:'ship',cost:600,atk:14,hp:110,armor:0.9,speed:0.35,desc:'Быстрые, для патруля'},
+  frigate:{name:'Республиканский фрегат',side:'R',kind:'ship',cost:1500,atk:40,hp:320,armor:2,speed:0.25,desc:'Тяжёлый крейсер'},
+  b1:{name:'Дроиды B1',side:'C',kind:'ground',cost:250,atk:8,hp:90,armor:0.8,speed:0.10,desc:'Массовая пехота'},
+  b2:{name:'Дроиды B2',side:'C',kind:'ground',cost:600,atk:16,hp:170,armor:1.5,speed:0.08,desc:'Тяжёлые дроиды'},
+  droideka:{name:'Дроидеки',side:'C',kind:'ground',cost:500,atk:12,hp:130,armor:2.2,speed:0.08,desc:'Энергощиты'},
+  vulture:{name:'Дроид-истребители',side:'C',kind:'ship',cost:500,atk:12,hp:90,armor:0.8,speed:0.35,desc:'Быстрые'},
+  hammer:{name:'Фрегат Торг. федерации',side:'C',kind:'ship',cost:1300,atk:36,hp:300,armor:1.9,speed:0.25,desc:'Тяжёлый крейсер'},
+};
+
+const PLANETS=[
+  {id:'coruscant',name:'Корусант',x:.10,y:.80,owner:'R',capital:'R',color:'#7fb0ff',yl:{cr:160,ore:10,cry:20,fuel:20}},
+  {id:'camino',name:'Камино',x:.30,y:.91,owner:'R',color:'#9fd8ff',yl:{cr:110,ore:5,cry:5,fuel:10}},
+  {id:'kashyyyk',name:'Кашиык',x:.17,y:.46,owner:'R',color:'#3f9d6a',yl:{cr:90,ore:40,cry:5,fuel:10}},
+  {id:'mon',name:'Мон Калимари',x:.36,y:.62,owner:'R',color:'#3ab0d0',yl:{cr:90,ore:5,cry:30,fuel:10}},
+  {id:'naboo',name:'Набу',x:.06,y:.18,owner:'R',color:'#e0c26a',ring:true,yl:{cr:100,ore:5,cry:5,fuel:30}},
+  {id:'felucia',name:'Фелуччия',x:.44,y:.30,owner:'N',color:'#6ba35a',yl:{cr:60,ore:20,cry:5,fuel:20}},
+  {id:'ryloth',name:'Рилот',x:.54,y:.74,owner:'N',color:'#d07a4a',yl:{cr:60,ore:30,cry:5,fuel:5}},
+  {id:'mustafar',name:'Мустафар',x:.62,y:.46,owner:'N',color:'#c83a20',ring:true,yl:{cr:50,ore:60,cry:10,fuel:5}},
+  {id:'hypori',name:'Гипори',x:.40,y:.10,owner:'N',color:'#8aa0c0',yl:{cr:40,ore:10,cry:40,fuel:10}},
+  {id:'raxus',name:'Ракс',x:.66,y:.14,owner:'C',color:'#6d5a8c',yl:{cr:90,ore:20,cry:10,fuel:10}},
+  {id:'geonosis',name:'Джеонозис',x:.86,y:.30,owner:'C',capital:'C',color:'#c9a04a',ring:true,yl:{cr:180,ore:50,cry:30,fuel:10}},
+  {id:'utapau',name:'Утапау',x:.78,y:.66,owner:'C',color:'#e0b070',yl:{cr:90,ore:20,cry:5,fuel:10}},
+  {id:'salukh',name:'Салукс',x:.92,y:.86,owner:'C',color:'#a0a0a0',yl:{cr:70,ore:10,cry:5,fuel:5}},
+];
+
+const START=[
+  ['clone','R','coruscant',3],['sniper','R','camino',1],['fighter','R','camino',2],['frigate','R','kashyyyk',1],
+  ['b1','C','geonosis',3],['vulture','C','raxus',2],['hammer','C','utapau',1]
+];
+
+/* ---------- СОСТОЯНИЕ ---------- */
+let G=null, sel=null, selNode=null, hoverId=null, dirty=true, animUntil=0, parts=[], flashNodes=[];
+let quality=localStorage.getItem(Q_KEY)||'high';
+let W=0,H=0,DPR=1,PAD=40,starCv=null;
+const cvs=$('map'), ctx=cvs.getContext('2d');
+
+const isShip=u=>UNITS[u.type].kind==='ship';
+const isGround=u=>UNITS[u.type].kind==='ground';
+const N=id=>G.nodes.find(n=>n.id===id);
+const uOf=id=>G.units.find(u=>String(u.id)===String(id));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+const sideName=s=>s==='R'?'Республика':s==='C'?'Сепаратисты':'Нейтралы';
+const uName=u=>`${UNITS[u.type].name} #${u.id}`;
+const nodePx=n=>({x:PAD+n.x*(W-2*PAD), y:PAD+n.y*(H-2*PAD)});
+const nodeR=n=>n.kind==='planet'?Math.max(10,Math.min(W,H)*0.034):4;
+const hex2rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
+
+function segDist(px,py,ax,ay,bx,by){
+  const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
+  let t=L?((px-ax)*dx+(py-ay)*dy)/L:0; t=Math.max(0,Math.min(1,t));
+  return {d:Math.hypot(ax+dx*t-px, ay+dy*t-py), t};
+}
+
+/* ---------- СОХРАНЕНИЕ ---------- */
+function saveGame(){
+  if(!G) return;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(G)); }
+  catch(e){ addLog('Не удалось сохранить игру: '+e.message,'b'); }
+}
+function loadGame(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!d) return false;
+    G=d; sel=null; selNode=null; flashNodes=[];
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- ИГРА ---------- */
+function spawn(type,at){
+  const id=G.nextId++;
+  G.units.push({id,type,side:UNITS[type].side,hp:UNITS[type].hp,at,from:null,to:null,left:0,total:0,patrol:false});
+  return id;
+}
+
+function newGame(){
+  G={turn:1,nextId:100,wp:0,
+    res:{R:{cr:3000,ore:200,cry:100,fuel:300},C:{cr:3000,ore:150,cry:80,fuel:300}},
+    hqDown:{R:false,C:false},
+    nodes:PLANETS.map(p=>({...p,kind:'planet',def:60})),
+    units:[],orders:{buys:[],moves:{}},aiOrders:{buys:[],moves:{}},log:[],over:null};
+  START.forEach(([t,s,at,n])=>{for(let i=0;i<n;i++) spawn(t,at);});
+  sel=null; selNode=null; flashNodes=[];
+  planAI();
+  addLog('Миссия: захватите столицу Сепаратистов — Джеонозис. Ваша столица — Корусант.','g');
+  addLog('ИИ уже запечатал приказы. Ваши приказы будут исполнены одновременно с его приказами.');
+}
+
+function addLog(m,c=''){
+  if(!G) return;
+  G.log.unshift({t:G.turn,m,c});
+  if(G.log.length>300) G.log.length=300;
+  renderLog();
+}
+
+function calcEta(u,toId,warp){
+  const a=N(u.at), b=N(toId), d=dist(a,b), t=UNITS[u.type];
+  let eta=Math.max(1,Math.ceil(d/t.speed-1e-6)), fuel=0;
+  if(warp && t.kind==='ship' && d>0.02){
+    const f=Math.ceil(d*20);
+    if(G.res[u.side].fuel>=f){ fuel=f; eta=d<=0.5?1:2; }
+  }
+  return {eta,fuel,d};
+}
+
+function buy(t){
+  const c=UNITS[t].cost;
+  const cnt=G.units.filter(u=>u.side==='R').length+G.orders.buys.length;
+  if(G.res.R.cr<c||cnt>=MAX_UNITS) return;
+  G.res.R.cr-=c; G.orders.buys.push(t);
+  addLog(`Заказана дивизия: ${UNITS[t].name} (${fmt(c)} кр.)`);
+  renderAll();
+}
+function unbuy(i){
+  const t=G.orders.buys.splice(i,1)[0];
+  G.res.R.cr+=UNITS[t].cost;
+  renderAll();
+}
+
+function orderMove(u,to){
+  if(to===u.at) return;
+  const warp=$('warpChk').checked;
+  G.orders.moves[String(u.id)]={to,warp,patrol:false};
+  const e=calcEta(u,to,warp);
+  addLog(`Приказ: ${uName(u)} → ${N(to).name}, ~${e.eta} х.${e.fuel?' (варп, '+e.fuel+' ⚡)':''}`);
+  renderAll();
+}
+
+/* ---------- ИИ (ходит первым, приказы запечатаны) ---------- */
+function planAI(){
+  const o={buys:[],moves:{}};
+  const r=G.res.C;
+  const mine=G.units.filter(u=>u.side==='C');
+  const enemies=G.units.filter(u=>u.side==='R');
+
+  if(!G.hqDown.C && mine.length<MAX_UNITS){
+    const myShips=mine.filter(isShip).length, enShips=enemies.filter(isShip).length;
+    let pick;
+    if(myShips<enShips+1) pick=r.cr>=1300?'hammer':'vulture';
+    else pick=(r.cr>=600 && Math.random()<0.5)?'b2':'b1';
+    if(r.cr>=UNITS[pick].cost){ r.cr-=UNITS[pick].cost; o.buys.push(pick); }
+  }
+
+  const claimed={};
+  for(const u of mine){
+    if(!u.at) continue;
+    const t=UNITS[u.type], ship=t.kind==='ship', here=N(u.at);
+    let best=null;
+    for(const n of G.nodes){
+      if(n.id===u.at) continue;
+      if(!ship && n.kind!=='planet') continue;
+      const eH=enemies.filter(e=>e.at===n.id), mH=mine.filter(e=>e.at===n.id);
+      const eP=eH.reduce((s,e)=>s+UNITS[e.type].atk,0), mP=mH.reduce((s,e)=>s+UNITS[e.type].atk,0);
+      let value;
+      if(n.kind==='space') value=eH.length?2.2:0.2;
+      else if(n.owner==='R') value=3;
+      else if(n.owner==='N') value=2;
+      else value=(eH.length?2.5:0.5);
+      if(n.capital==='R') value+=1;
+      if((claimed[n.id]||0)>=3) continue;
+      if(eP>mP*1.3+20) continue;
+      const score=value*10-dist(here,n)*10+(mP>eP?0.5:0);
+      if(!best||score>best.score) best={id:n.id,score};
+    }
+    // пехота не бросает свою занятую планету, если там одна
+    const stayDefend=!ship && here.kind==='planet' && here.owner==='C' && mine.filter(e=>e.at===u.at).length<=1;
+    if(best && best.score>0 && best.id!==u.at && !stayDefend){
+      o.moves[String(u.id)]={to:best.id,warp:ship,patrol:false};
+      claimed[best.id]=(claimed[best.id]||0)+1;
+    } else if(ship){
+      o.moves[String(u.id)]={to:u.at,warp:false,patrol:true};
+    }
+  }
+  G.aiOrders=o;
+}
+
+/* ---------- БОЙ (абстрактный, визуал — в Этапе 2) ---------- */
+function lossStr(obj){
+  const e=Object.entries(obj);
+  return e.length?e.map(([t,n])=>`${UNITS[t].name} ×${n}`).join(', '):'нет';
+}
+
+function resolveBattle(id){
+  const node=N(id);
+  const here=G.units.filter(u=>u.at===id);
+  const g={R:here.filter(u=>u.side==='R'),C:here.filter(u=>u.side==='C')};
+  if(!g.R.length||!g.C.length) return false;
+
+  const pw={};
+  for(const s of ['R','C']){
+    let sh=0,gr=0;
+    for(const u of g[s]){const t=UNITS[u.type]; const a=t.atk*Math.max(0,u.hp)/t.hp; if(t.kind==='ship') sh+=a; else gr+=a;}
+    const m=(G.hqDown[s]?0.75:1)*DMG_K;
+    pw[s]={sh:(sh+0.3*gr)*m, gr:(gr+0.6*sh)*m};
+  }
+  if(node.kind==='planet' && (node.owner==='R'||node.owner==='C')){
+    pw[node.owner].sh+=node.def*0.15; pw[node.owner].gr+=node.def*0.15;
+  }
+
+  const hits=[];
+  for(const [a,d] of [['R','C'],['C','R']]){
+    const rn=()=>0.85+Math.random()*0.3;
+    let sD=pw[a].sh*rn(), gD=pw[a].gr*rn();
+    const ds=g[d].filter(isShip), dg=g[d].filter(isGround);
+    if(!ds.length){ gD+=sD; sD=0; }
+    if(!dg.length){ sD+=gD; gD=0; }
+    if(ds.length) hits.push([ds,sD]);
+    if(dg.length) hits.push([dg,gD]);
+  }
+  for(const [list,dmg] of hits){
+    if(dmg<=0||!list.length) continue;
+    const per=dmg/list.length;
+    for(const u of list) u.hp-=per/UNITS[u.type].armor;
+  }
+
+  const lost={R:{},C:{}};
+  for(const u of here) if(u.hp<=0) lost[u.side][u.type]=(lost[u.side][u.type]||0)+1;
+  G.units=G.units.filter(u=>u.hp>0);
+  addLog(`⚔ Бой у ${node.name}. Республика — потери: ${lossStr(lost.R)}. Сепаратисты — потери: ${lossStr(lost.C)}.`,'b');
+  return true;
+}
+
+function capture(p,S){
+  const prev=p.owner;
+  p.owner=S; p.def=30;
+  addLog(`${sideName(S)} захватили ${p.name}!`,S==='R'?'g':'b');
+  if(p.capital===prev){
+    G.hqDown[prev]=true;
+    addLog(`Штаб ${sideName(prev)} разгромлен! Боеспособность армии снижена.`,'g');
+  }
+}
+
+/* ---------- ХОД ---------- */
+function startMove(u,mv,snap){
+  const from=u.at;
+  let dest=mv.to;
+  const warpFlag=!!mv.warp && isShip(u);
+  let best=null;
+  for(const e of snap){
+    if(e.side===u.side || e.at===from || e.at===dest) continue;
+    const Q=N(e.at), A=N(from), B=N(dest);
+    const s=segDist(Q.x,Q.y,A.x,A.y,B.x,B.y);
+    if(s.d<0.05 && s.t>0.02 && s.t<0.98 && (!best||s.t<best.t)) best={t:s.t,at:e.at};
+  }
+  if(best){
+    dest=best.at;
+    addLog(`${uName(u)} перехвачен патрулём у ${N(dest).name}`,'b');
+  }
+  const c=calcEta(u,dest,warpFlag);
+  if(c.fuel) G.res[u.side].fuel-=c.fuel;
+  u.from=from; u.at=null; u.to=dest; u.left=c.eta; u.total=c.eta; u.patrol=false;
+}
+
+function capturePlanetsAndInvasions(){
+  for(const p of G.nodes){
+    if(p.kind!=='planet') continue;
+    const here=G.units.filter(u=>u.at===p.id);
+    const sides=[...new Set(here.map(u=>u.side))];
+    if(sides.length===1 && sides[0]!==p.owner){
+      const S=sides[0], gr=here.filter(isGround), sh=here.filter(isShip);
+      let dmg=0;
+      if(gr.length) dmg=gr.reduce((s,u)=>s+UNITS[u.type].atk*u.hp/UNITS[u.type].hp,0)*0.6;
+      else dmg=sh.reduce((s,u)=>s+UNITS[u.type].atk*u.hp/UNITS[u.type].hp,0)*0.04;
+      p.def=Math.max(0,p.def-dmg);
+      if(p.def<=0 && gr.length) capture(p,S);
+    } else if(sides.length===0 || sides[0]===p.owner){
+      if(p.owner!=='N') p.def=Math.min(100,p.def+5);
+    }
+  }
+}
+
+function spawnBuys(side,list){
+  for(const type of list){
+    const cap=G.nodes.find(n=>n.kind==='planet'&&n.capital===side&&n.owner===side)
+           || G.nodes.find(n=>n.kind==='planet'&&n.owner===side);
+    const count=G.units.filter(u=>u.side===side).length;
+    if(!cap || count>=MAX_UNITS){
+      G.res[side].cr+=UNITS[type].cost;
+      if(side==='R') addLog(`Закупка ${UNITS[type].name} отменена, кредиты возвращены`,'b');
+      continue;
+    }
+    spawn(type,cap.id);
+    if(side==='R') addLog(`Прибыла дивизия: ${UNITS[type].name} на ${cap.name}`,'g');
+  }
+}
+
+function boom(x,y,c){
+  const k=quality==='low'?6:18;
+  for(let i=0;i<k && parts.length<400;i++){
+    const a=Math.random()*TAU, s=Math.random()*2.5;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:Math.random()<.5?c:'#ffd24a'});
+  }
+}
+
+function endTurn(){
+  if(!G||G.over) return;
+  if(performance.now()<animUntil) return;
+
+  // 1. Покупки (ИИ и игрок одновременно)
+  spawnBuys('R',G.orders.buys);
+  spawnBuys('C',G.aiOrders.buys);
+
+  // 2. Приказы: стоячие патрули, затем движение (одновременно)
+  const sides=[['R',G.orders],['C',G.aiOrders]];
+  const movingIds=new Set();
+  for(const [s,o] of sides) for(const [k,mv] of Object.entries(o.moves)){
+    const u=uOf(k); if(!u||u.side!==s||!u.at) continue;
+    if(mv.to!==u.at) movingIds.add(String(u.id));
+  }
+  for(const [s,o] of sides) for(const [k,mv] of Object.entries(o.moves)){
+    const u=uOf(k); if(u&&u.side===s&&u.at&&mv.to===u.at) u.patrol=!!mv.patrol&&isShip(u);
+  }
+  const snap=G.units.filter(u=>u.at&&u.patrol&&isShip(u)&&!movingIds.has(String(u.id)))
+                    .map(u=>({side:u.side,at:u.at}));
+  for(const [s,o] of sides) for(const [k,mv] of Object.entries(o.moves)){
+    const u=uOf(k);
+    if(!u||u.side!==s||!u.at||mv.to===u.at) continue;
+    startMove(u,mv,snap);
+  }
+  // продвижение: все движущиеся юниты уменьшают счётчик
+  for(const u of G.units){
+    if(u.to){
+      u.left--;
+      if(u.left<=0){ u.at=u.to; u.to=null; u.from=null; u.total=0; u.left=0; }
+    }
+  }
+
+  // 3. Бои в точках, где оказались враги
+  flashNodes=[];
+  const ids=[...new Set(G.units.filter(u=>u.at).map(u=>u.at))];
+  for(const id of ids) if(resolveBattle(id)) flashNodes.push(id);
+
+  // 4. Захваты и высадки
+  capturePlanetsAndInvasions();
+
+  // 5. Доход
+  for(const p of G.nodes){
+    if(p.kind==='planet'&&(p.owner==='R'||p.owner==='C')){
+      const r=G.res[p.owner];
+      r.cr+=p.yl.cr+(p.capital===p.owner?60:0);
+      r.ore+=p.yl.ore; r.cry+=p.yl.cry; r.fuel+=p.yl.fuel;
+    }
+  }
+
+  // 6. Очистка неиспользуемых точек в космосе
+  const used=new Set();
+  G.units.forEach(u=>{ if(u.at) used.add(u.at); if(u.to) used.add(u.to); });
+  for(const s of ['R','C']) for(const mv of Object.values(G[s==='R'?'orders':'aiOrders'].moves)) used.add(mv.to);
+  G.nodes=G.nodes.filter(n=>n.kind==='planet'||used.has(n.id));
+
+  // 7. Новый ход: ИИ снова планирует первым, приказы игрока сброшены
+  G.turn++;
+  G.orders={buys:[],moves:{}};
+  planAI();
+
+  for(const id of flashNodes){
+    const n=N(id); if(!n) continue;
+    const p=nodePx(n);
+    boom(p.x,p.y,'#ff6a3d');
+  }
+  animUntil=performance.now()+1200;
+  sel=(sel&&uOf(sel))?sel:null;
+  checkVictory();
+  saveGame();
+  renderAll();
+  showBanner(`Ход ${G.turn-1} выполнен · приказы ИИ запечатаны`);
+}
+
+function checkVictory(){
+  if(G.hqDown.C) G.over={win:true,text:'Штаб Сепаратистов захвачен. Джеонозис — наш. Миссия выполнена!'};
+  else if(G.hqDown.R) G.over={win:false,text:'Столица Корусант потеряна. Республика разбита.'};
+  if(G.over) showOver();
+}
+
+function showOver(){
+  if($('overModal')) return;
+  const d=document.createElement('div');
+  d.className='modal'; d.id='overModal';
+  d.innerHTML=`<div class="card">
+    <h2 class="${G.over.win?'good':'bad-t'}">${G.over.win?'ПОБЕДА':'ПОРАЖЕНИЕ'}</h2>
+    <p style="margin:10px 0 16px">${G.over.text}</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button id="ovMenu" class="primary">В главное меню</button>
+      <button id="ovStay">Остаться на карте</button>
+    </div></div>`;
+  document.body.appendChild(d);
+  $('ovMenu').onclick=()=>{d.remove(); show('menu');};
+  $('ovStay').onclick=()=>{d.remove(); renderAll();};
+}
+
+function showBanner(t){
+  const b=$('banner');
+  b.textContent=t; b.style.display='block';
+  clearTimeout(showBanner.tm);
+  showBanner.tm=setTimeout(()=>b.style.display='none',2200);
+}
+
+/* ---------- ВИД КАРТЫ (2D векторная графика) ---------- */
+function resizeMap(){
+  const r=cvs.parentElement.getBoundingClientRect();
+  DPR=Math.min(window.devicePixelRatio||1, quality==='low'?1:2);
+  W=Math.max(300,r.width); H=Math.max(300,r.height);
+  cvs.width=W*DPR; cvs.height=H*DPR;
+  cvs.style.width=W+'px'; cvs.style.height=H+'px';
+  PAD=Math.max(30,Math.min(W,H)*0.06);
+  buildStars();
+  dirty=true;
+}
+
+function buildStars(){
+  starCv=document.createElement('canvas');
+  starCv.width=W*DPR; starCv.height=H*DPR;
+  const c=starCv.getContext('2d');
+  c.setTransform(DPR,0,0,DPR,0,0);
+  let g=c.createRadialGradient(W*.3,H*.4,0,W*.3,H*.4,W*.7);
+  g.addColorStop(0,'rgba(40,70,140,.22)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(W*.8,H*.8,0,W*.8,H*.8,W*.5);
+  g.addColorStop(0,'rgba(120,40,90,.16)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  let seed=7;
+  const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+  const n=quality==='low'?90:280;
+  for(let i=0;i<n;i++){
+    const x=rnd()*W, y=rnd()*H, r=rnd()<.05?1.6:rnd()*.9+.2;
+    c.fillStyle=`rgba(200,220,255,${(.3+rnd()*.7).toFixed(2)})`;
+    c.beginPath(); c.arc(x,y,r,0,TAU); c.fill();
+  }
+}
+
+function drawStar5(x,y,r){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r;
+    ctx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+function drawPlanet(n){
+  const p=nodePx(n), r=nodeR(n);
+  let g=ctx.createRadialGradient(p.x,p.y,r*.6,p.x,p.y,r*2.4);
+  g.addColorStop(0,hex2rgba(n.color,.3)); g.addColorStop(1,hex2rgba(n.color,0));
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r*2.4,0,TAU); ctx.fill();
+
+  g=ctx.createRadialGradient(p.x-r*.35,p.y-r*.4,r*.1,p.x,p.y,r);
+  g.addColorStop(0,'#ffffff'); g.addColorStop(.25,n.color); g.addColorStop(1,'#050a14');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,TAU); ctx.fill();
+
+  if(quality!=='low'){
+    ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1;
+    for(let i=-1;i<=1;i++){ctx.beginPath(); ctx.ellipse(p.x,p.y+i*r*.4,r*.95,r*.12,0,0,TAU); ctx.stroke();}
+  }
+  if(n.ring){
+    ctx.strokeStyle=hex2rgba(n.color,.75); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(p.x,p.y,r*1.7,r*.45,-.3,0,TAU); ctx.stroke();
+  }
+  ctx.strokeStyle=OWN[n.owner]; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(p.x,p.y,r+4,0,TAU); ctx.stroke();
+
+  if(n.capital){ ctx.fillStyle='#ffd24a'; drawStar5(p.x,p.y-r-12,6); }
+  if(selNode===n.id){
+    ctx.strokeStyle='#ffd24a'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.arc(p.x,p.y,r+11,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if(hoverId===n.id){
+    ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,r+7,0,TAU); ctx.stroke();
+  }
+  ctx.fillStyle='#cfe0ff'; ctx.font='12px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText(n.name,p.x,p.y+r+18);
+  if(n.kind==='planet' && n.owner!=='N'){
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='10px Segoe UI';
+    ctx.fillText(`оборона ${Math.round(n.def)}%`,p.x,p.y+r+31);
+  }
+}
+
+function drawWaypoint(n){
+  const p=nodePx(n);
+  ctx.strokeStyle='rgba(180,200,255,.7)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(p.x,p.y-5); ctx.lineTo(p.x+5,p.y); ctx.lineTo(p.x,p.y+5); ctx.lineTo(p.x-5,p.y); ctx.closePath(); ctx.stroke();
+  if(selNode===n.id){
+    ctx.strokeStyle='#ffd24a'; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.arc(p.x,p.y,10,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle='rgba(180,200,255,.6)'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText(n.name,p.x,p.y+16);
+}
+
+function drawIcon(u,x,y,k,selected){
+  const t=UNITS[u.type], col=OWN[u.side];
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle=col; ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=.8;
+  if(quality!=='low'){ctx.shadowColor=col; ctx.shadowBlur=6;}
+  if(t.kind==='ground'){
+    const h=t.armor>=1.5?1.3:1;
+    ctx.beginPath(); ctx.arc(0,-k*.95*h,k*.28*h,0,TAU); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-k*.42*h,-k*.6*h); ctx.lineTo(k*.42*h,-k*.6*h);
+    ctx.lineTo(k*.5*h,k*.2*h); ctx.lineTo(-k*.5*h,k*.2*h); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-k*.42*h,k*.2*h,k*.36*h,k*.6*h);
+    ctx.fillRect(k*.06*h,k*.2*h,k*.36*h,k*.6*h);
+    if(u.type==='droideka'){ctx.beginPath(); ctx.arc(0,-k*.2,k*1.3,-2.6,-.5); ctx.stroke();}
+  } else if(u.type==='fighter'){
+    const s=k*1.5;
+    ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(s*.8,s*.7); ctx.lineTo(0,s*.3); ctx.lineTo(-s*.8,s*.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if(u.type==='vulture'){
+    const s=k*1.5;
+    ctx.beginPath(); ctx.arc(0,0,s*.55,0,TAU); ctx.fill();
+    ctx.beginPath();
+    for(let i=0;i<4;i++){const a=i*TAU/4+.4; ctx.moveTo(Math.cos(a)*s*.5,Math.sin(a)*s*.5); ctx.lineTo(Math.cos(a)*s*1.1,Math.sin(a)*s*1.1);}
+    ctx.stroke();
+  } else {
+    const L=k*(t.hp>200?2.2:1.7);
+    ctx.beginPath();
+    ctx.moveTo(0,-L); ctx.lineTo(L*.45,-L*.2); ctx.lineTo(L*.55,L*.6);
+    ctx.lineTo(-L*.55,L*.6); ctx.lineTo(-L*.45,-L*.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=u.side==='R'?'#cfe6ff':'#ffd8c0';
+    ctx.fillRect(-L*.1,-L*.35,L*.2,L*.3);
+    ctx.fillStyle=u.side==='R'?'#9fd8ff':'#ffb27a';
+    ctx.beginPath(); ctx.arc(-L*.3,L*.65,k*.28,0,TAU); ctx.arc(L*.3,L*.65,k*.28,0,TAU); ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  if(selected){ctx.strokeStyle='#ffd24a'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(0,0,k*2.4,0,TAU); ctx.stroke();}
+  ctx.restore();
+}
+
+function layoutUnits(){
+  const by={};
+  for(const u of G.units) if(u.at) (by[u.at]||(by[u.at]=[])).push(u);
+  const out=[];
+  for(const u of G.units){
+    if(u.at){
+      const n=N(u.at), p=nodePx(n), list=by[u.at], k=list.length, i=list.indexOf(u);
+      const base=n.kind==='planet'?nodeR(n)+12:10;
+      let x,y;
+      if(k===1){const a=-Math.PI/4; x=p.x+Math.cos(a)*base; y=p.y+Math.sin(a)*base;}
+      else{const rad=base+4+k*1.6, a=(i/k)*TAU-Math.PI/2; x=p.x+Math.cos(a)*rad; y=p.y+Math.sin(a)*rad;}
+      out.push({u,x,y});
+    } else if(u.to){
+      const a=nodePx(N(u.from)), b=nodePx(N(u.to));
+      const t=u.total?1-u.left/u.total:0;
+      out.push({u,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    }
+  }
+  return out;
+}
+
+function drawMap(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(starCv) ctx.drawImage(starCv,0,0,W,H);
+
+  // маршруты приказов (видны только игроку)
+  for(const [k,mv] of Object.entries(G.orders.moves)){
+    const u=uOf(k); if(!u||!u.at) continue;
+    const a=nodePx(N(u.at)), b=nodePx(N(mv.to));
+    if(u.at===mv.to){
+      ctx.strokeStyle='rgba(74,163,255,.7)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+      ctx.beginPath(); ctx.ellipse(a.x,a.y,0.05*(W-2*PAD),0.05*(H-2*PAD),0,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      continue;
+    }
+    const e=calcEta(u,mv.to,mv.warp);
+    ctx.strokeStyle=e.fuel?'rgba(255,210,74,.85)':'rgba(74,163,255,.85)';
+    ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#cfe0ff'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(`${e.eta} х.${e.fuel?' ⚡':''}`,(a.x+b.x)/2,(a.y+b.y)/2-6);
+  }
+
+  for(const n of G.nodes){ if(n.kind==='planet') drawPlanet(n); else drawWaypoint(n); }
+
+  // маршруты уже движущихся дивизий
+  for(const u of G.units){
+    if(!u.to) continue;
+    const a=nodePx(N(u.from)), b=nodePx(N(u.to));
+    ctx.strokeStyle=hex2rgba(OWN[u.side],.35); ctx.lineWidth=1; ctx.setLineDash([2,4]);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  for(const it of layoutUnits()){
+    drawIcon(it.u,it.x,it.y,isShip(it.u)?6:5,sel===it.u.id);
+  }
+
+  // маркеры боёв прошлого хода
+  for(const id of flashNodes){
+    const n=N(id); if(!n) continue;
+    const p=nodePx(n), pulse=.6+.4*Math.sin(now/200);
+    ctx.strokeStyle=`rgba(255,80,60,${pulse.toFixed(2)})`; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x,p.y,nodeR(n)+18,0,TAU); ctx.stroke();
+  }
+
+  if(parts.length){
+    for(const p of parts){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.l-=0.025;
+      ctx.globalAlpha=Math.max(0,p.l); ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,2.2,2.2);
+    }
+    ctx.globalAlpha=1;
+    parts=parts.filter(p=>p.l>0);
+  }
+}
+
+function hitNode(x,y){
+  let best=null, bd=1e9;
+  for(const n of G.nodes){
+    const p=nodePx(n), d=Math.hypot(p.x-x,p.y-y);
+    const rr=n.kind==='planet'?nodeR(n)+10:12;
+    if(d<rr && d<bd){bd=d; best=n;}
+  }
+  return best;
+}
+
+function onMapClick(x,y){
+  if(!G||G.over) return;
+  const n=hitNode(x,y);
+  const sU=sel?uOf(sel):null;
+  if(n){
+    if(sU && sU.side==='R' && sU.at && sU.at!==n.id){ orderMove(sU,n.id); return; }
+    const mine=G.units.filter(u=>u.side==='R'&&u.at===n.id);
+    if(mine.length){
+      const i=mine.findIndex(u=>u.id===sel);
+      sel=mine[(i+1)%mine.length].id;
+    }
+    selNode=n.id;
+  } else {
+    if(sU && sU.side==='R' && sU.at){
+      const nx=(x-PAD)/(W-2*PAD), ny=(y-PAD)/(H-2*PAD);
+      if(nx<0||nx>1||ny<0||ny>1) return;
+      const wp={id:'wp'+(++G.wp)+'_'+G.nextId, name:`Точка ${G.wp}`, kind:'space', owner:null, x:nx, y:ny};
+      G.nodes.push(wp);
+      orderMove(sU,wp.id);
+      return;
+    }
+    sel=null; selNode=null;
+  }
+  renderAll();
+}
+
+/* ---------- ИНТЕРФЕЙС ---------- */
+function summ(arr){
+  const g={}; arr.forEach(u=>g[u.type]=(g[u.type]||0)+1);
+  return Object.entries(g).map(([t,n])=>`${UNITS[t].name} ×${n}`).join(', ');
+}
+
+function renderTop(){
+  $('rTurn').textContent=G.turn;
+  const r=G.res.R;
+  $('rCr').textContent=fmt(r.cr); $('rOre').textContent=fmt(r.ore);
+  $('rCry').textContent=fmt(r.cry); $('rFuel').textContent=fmt(r.fuel);
+}
+
+function renderBuy(){
+  const cr=G.res.R.cr;
+  const cnt=G.units.filter(u=>u.side==='R').length+G.orders.buys.length;
+  const full=cnt>=MAX_UNITS;
+  $('buyList').innerHTML=Object.entries(UNITS).filter(([,t])=>t.side==='R').map(([k,t])=>`
+    <div class="row">
+      <div><b>${t.name}</b><div class="muted" style="font-size:12px">${t.kind==='ship'?'Космос':'Наземная'} · атака ${t.atk} · броня ${t.armor} · ${t.desc}</div></div>
+      <button class="small" data-buy="${k}" ${(cr<t.cost||full||G.over)?'disabled':''}>${fmt(t.cost)} 💰</button>
+    </div>`).join('')
+    + `<div class="muted" style="margin-top:6px;font-size:12px">Дивизий: ${cnt}/${MAX_UNITS}. Новые появляются в столице в начале следующего хода.</div>`;
+}
+
+function renderUnits(){
+  const mine=G.units.filter(u=>u.side==='R');
+  if(!mine.length){ $('unitList').innerHTML='<div class="muted">Нет дивизий</div>'; return; }
+  $('unitList').innerHTML=mine.map(u=>{
+    const t=UNITS[u.type];
+    const st=u.at?N(u.at).name:`в пути → ${N(u.to).name}, осталось ${u.left}`;
+    const pct=Math.max(0,u.hp/t.hp*100);
+    return `<div class="u ${sel===u.id?'on':''}" data-u="${u.id}">
+      <div class="row" style="border:0;padding:0"><b>${t.name}</b><span class="muted" style="font-size:12px">${st}${u.patrol?' · 🛡 патруль':''}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+}
+
+function renderOrders(){
+  const o=G.orders;
+  let h='';
+  o.buys.forEach((t,i)=>{
+    h+=`<div class="row"><span>＋ ${UNITS[t].name}</span><button class="small" data-cbuy="${i}">отмена</button></div>`;
+  });
+  for(const [k,mv] of Object.entries(o.moves)){
+    const u=uOf(k); if(!u||!u.at) continue;
+    const dest=N(mv.to); if(!dest) continue;
+    if(mv.to===u.at){
+      h+=`<div class="row"><span>🛡 ${UNITS[u.type].name} #${u.id} — патруль у ${dest.name}</span><button class="small" data-cmove="${k}">×</button></div>`;
+    } else {
+      const e=calcEta(u,mv.to,mv.warp);
+      h+=`<div class="row"><span>➜ ${UNITS[u.type].name} #${u.id} → ${dest.name} · ${e.eta} х.${e.fuel?' · варп':''}</span><button class="small" data-cmove="${k}">×</button></div>`;
+    }
+  }
+  if(!h) h='<div class="muted" style="font-size:12px">Приказов нет. Выберите дивизию и точку на карте.</div>';
+  $('orderList').innerHTML=h;
+  $('btnEnd').disabled=!!G.over;
+}
+
+function renderInfo(){
+  let h='';
+  const n=selNode?N(selNode):null;
+  if(n){
+    const here=G.units.filter(u=>u.at===n.id);
+    const r=here.filter(u=>u.side==='R'), c=here.filter(u=>u.side==='C');
+    const enemyTxt=r.length?(summ(c)||'нет'):'нет данных (нужна разведка)';
+    h+=`<div style="font-size:16px;font-weight:600">${n.name}</div>
+        <div class="muted">${n.kind==='planet'?'Владелец: '+sideName(n.owner)+(n.capital?' · СТОЛИЦА':''):'Открытый космос'}</div>`;
+    if(n.kind==='planet'){
+      h+=`<div class="muted" style="margin-top:4px">Оборона: ${Math.round(n.def)}%</div>
+          <div class="bar"><i style="width:${n.def}%"></i></div>
+          <div class="muted" style="margin-top:4px;font-size:12px">Доход: 💰${n.yl.cr} ⛏${n.yl.ore} 💎${n.yl.cry} ⚡${n.yl.fuel}</div>`;
+    }
+    h+=`<div style="margin-top:6px"><span class="good">Республика:</span> ${summ(r)||'—'}</div>`;
+    h+=`<div><span class="bad-t">Противник:</span> ${enemyTxt}</div>`;
+  }
+  const u=sel?uOf(sel):null;
+  if(u && u.side==='R'){
+    const t=UNITS[u.type];
+    h+=`<div style="margin-top:10px;border-top:1px solid #22406b;padding-top:8px"><b>${t.name}</b> <span class="muted">#${u.id}</span></div>
+        <div class="muted" style="font-size:12px">${t.kind==='ship'?'Космический корабль':'Наземные войска'} · атака ${t.atk} · броня ${t.armor} · скорость ${t.speed}</div>
+        <div class="bar"><i style="width:${Math.max(0,u.hp/t.hp*100)}%"></i></div>
+        <div class="muted" style="font-size:12px">${u.at?'Стоит на: '+N(u.at).name:'В пути'}</div>`;
+    if(u.at){
+      if(t.kind==='ship') h+=`<button class="small" data-patrol="${u.id}" style="margin-top:6px">🛡 Патруль здесь</button> `;
+      h+=`<button class="small" data-cancelu="${u.id}" style="margin-top:6px">Сбросить приказ</button>`;
+      h+=`<div class="muted" style="margin-top:6px;font-size:12px">Клик по системе — приказ движения. Клик по пустому космосу — новая точка остановки.</div>`;
+    }
+  }
+  if(!h) h='<div class="muted" style="font-size:12px">Выберите дивизию или систему на карте.<br>Клик по своей дивизии в системе — выбрать. Клик по другой системе — приказ движения.</div>';
+  $('infoCard').innerHTML=h;
+}
+
+function renderLog(){
+  $('logList').innerHTML=G.log.slice(0,100).map(l=>`<div><span class="t">${l.t}</span><span class="${l.c||''}">${l.m}</span></div>`).join('');
+}
+
+function renderAll(){
+  if(!G) return;
+  if(sel && !uOf(sel)) sel=null;
+  if(selNode && !N(selNode)) selNode=null;
+  renderTop(); renderBuy(); renderUnits(); renderOrders(); renderInfo(); renderLog();
+  dirty=true;
+}
+
+function renderHQ(){
+  $('hqStatus').innerHTML=G
+    ?`Кредиты: <b>${fmt(G.res.R.cr)}</b> · Руда: <b>${fmt(G.res.R.ore)}</b> · Кристаллы: <b>${fmt(G.res.R.cry)}</b> · Топливо: <b>${fmt(G.res.R.fuel)}</b><br>Штаб: ${G.hqDown.R?'<span class="bad-t">разгромлен</span>':'<span class="good">в строю</span>'}`
+    :'<span class="muted">Нет активной кампании. Начните новую, чтобы открыть ресурсы.</span>';
+}
+
+function renderSettings(){
+  document.querySelectorAll('[data-q]').forEach(b=>b.style.borderColor=b.dataset.q===quality?'#ffd24a':'');
+  $('qNow').textContent='Сейчас: '+(quality==='low'?'низкое (меньше звёзд, без свечения, DPR=1)':'высокое');
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(id==='game'){ resizeMap(); renderAll(); }
+  if(id==='hq') renderHQ();
+  if(id==='settings') renderSettings();
+  if(id==='menu') $('btnContinue').disabled=!localStorage.getItem(SAVE_KEY);
+  dirty=true;
+}
+
+/* ---------- ОБРАБОТЧИКИ ---------- */
+$('btnNew').onclick=()=>{
+  if(localStorage.getItem(SAVE_KEY) && !confirm('Начать новую кампанию? Текущий прогресс будет удалён.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  newGame(); saveGame(); show('game');
+};
+$('btnContinue').onclick=()=>{
+  if(loadGame()){ show('game'); if(G.over) showOver(); }
+};
+$('btnHQ').onclick=()=>show('hq');
+$('btnSettings').onclick=()=>show('settings');
+$('btnSetBack').onclick=()=>show('menu');
+$('btnHQBack').onclick=()=>show(G?'game':'menu');
+$('btnToHQ').onclick=()=>{saveGame(); show('hq');};
+$('btnToMenu').onclick=()=>{saveGame(); show('menu');};
+$('btnEnd').onclick=endTurn;
+$('warpChk').onchange=()=>renderOrders();
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+  quality=b.dataset.q; localStorage.setItem(Q_KEY,quality);
+  renderSettings(); if(G) resizeMap();
+});
+$('btnWipe').onclick=()=>{
+  if(!confirm('Удалить сохранение?')) return;
+  localStorage.removeItem(SAVE_KEY); G=null; show('menu');
+};
+
+$('buyList').onclick=e=>{
+  const b=e.target.closest('[data-buy]');
+  if(b && !b.disabled) buy(b.dataset.buy);
+};
+$('unitList').onclick=e=>{
+  const d=e.target.closest('[data-u]'); if(!d) return;
+  sel=+d.dataset.u;
+  const u=uOf(sel); if(u&&u.at) selNode=u.at;
+  renderAll();
+};
+$('orderList').onclick=e=>{
+  const cb=e.target.closest('[data-cbuy]');
+  if(cb){ unbuy(+cb.dataset.cbuy); return; }
+  const cm=e.target.closest('[data-cmove]');
+  if(cm){ delete G.orders.moves[cm.dataset.cmove]; renderAll(); }
+};
+$('infoCard').onclick=e=>{
+  const p=e.target.closest('[data-patrol]');
+  if(p){
+    const u=uOf(p.dataset.patrol);
+    if(u&&u.at){
+      G.orders.moves[String(u.id)]={to:u.at,warp:false,patrol:true};
+      addLog(`Приказ: ${uName(u)} → патруль у ${N(u.at).name}`);
+    }
+    renderAll(); return;
+  }
+  const c=e.target.closest('[data-cancelu]');
+  if(c){ delete G.orders.moves[c.dataset.cancelu]; renderAll(); }
+};
+
+cvs.addEventListener('pointerdown',e=>{
+  const r=cvs.getBoundingClientRect();
+  onMapClick(e.clientX-r.left,e.clientY-r.top);
+});
+cvs.addEventListener('pointermove',e=>{
+  if(!G) return;
+  const r=cvs.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const n=hitNode(x,y), id=n?n.id:null;
+  if(id!==hoverId){ hoverId=id; dirty=true; }
+  const tip=$('tip');
+  if(n){
+    tip.style.display='block';
+    tip.style.left=(x+14)+'px'; tip.style.top=(y+10)+'px';
+    tip.innerHTML=`<b>${n.name}</b> · ${n.kind==='planet'?sideName(n.owner):'открытый космос'}`;
+  } else tip.style.display='none';
+});
+cvs.addEventListener('pointerleave',()=>{ $('tip').style.display='none'; hoverId=null; dirty=true; });
+
+window.addEventListener('resize',()=>{ if($('game').classList.contains('active')) resizeMap(); });
+window.addEventListener('beforeunload',saveGame);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveGame(); });
+
+/* ---------- ФОН МЕНЮ ---------- */
+const mc=$('menuBg'), mx=mc.getContext('2d');
+let ms=[];
+function mFit(){
+  mc.width=innerWidth; mc.height=innerHeight;
+  ms=Array.from({length:quality==='low'?80:200},()=>({x:Math.random()*mc.width,y:Math.random()*mc.height,z:Math.random()*.8+.2}));
+}
+window.addEventListener('resize',mFit); mFit();
+(function menuLoop(){
+  if($('menu').classList.contains('active')){
+    mx.clearRect(0,0,mc.width,mc.height);
+    for(const s of ms){
+      s.y+=s.z*0.4;
+      if(s.y>mc.height){s.y=0; s.x=Math.random()*mc.width;}
+      mx.fillStyle=`rgba(200,220,255,${s.z.toFixed(2)})`;
+      mx.fillRect(s.x,s.y,s.z*2,s.z*2);
+    }
+  }
+  requestAnimationFrame(menuLoop);
+})();
+
+/* ---------- ГЛАВНЫЙ ЦИКЛ (рисуем только когда нужно) ---------- */
+(function loop(now){
+  if(G && $('game').classList.contains('active') && (dirty || now<animUntil || parts.length || flashNodes.length)){
+    dirty=false;
+    drawMap(now);
+  }
+  requestAnimationFrame(loop);
+})(0);
+
+show('menu');
+</script>
 </body>
 </html>
